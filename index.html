@@ -12528,6 +12528,19 @@ button:focus-visible,
     .neon-menu-items::-webkit-scrollbar { display: none; }
     .neon-menu-item { font-size: 12px !important; padding: 8px 10px !important; white-space: nowrap; }
 }
+
+/* logo da expansão: painel escuro atrás pra não parecer
+   recorte solto sobre o fundo (2026-12-20) */
+#boosters .booster-logo {
+    width: clamp(150px, 14vw, 260px) !important;
+    max-height: 104px !important;
+    padding: 10px 14px;
+    box-sizing: border-box;
+    background: rgba(5,7,11,0.55);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px;
+    backdrop-filter: blur(6px);
+}
 </style>
 </head>
 
