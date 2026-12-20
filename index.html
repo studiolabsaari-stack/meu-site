@@ -12572,6 +12572,16 @@ button:focus-visible,
 #boosters { overflow: hidden !important; max-width: 100vw; }
 #boosters .stage { max-width: 100vw !important; }
 #boosters .booster-logo, #boosters .ddp-preview { max-width: 26vw !important; }
+
+/* arte do booster INTEIRA, sem corte (2026-12-20):
+   contain em vez de cover no carrossel */
+#boosters .card-face {
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+    background-color: transparent !important;
+    box-shadow: none !important;
+}
 </style>
 </head>
 
