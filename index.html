@@ -12585,6 +12585,9 @@ button:focus-visible,
 
 /* boosters um pouco mais baixos (referência do Gustavo) */
 #boosters .stage { margin-top: 5dvh !important; }
+
+/* giro do carrossel sem fantasma: sem transição enquanto gira */
+#boosters .track.girando .card { transition: none !important; }
 </style>
 </head>
 
@@ -19397,6 +19400,10 @@ function carrosselNormalizarVoltas() {
 // reescreve as posições das cartas existentes a partir do centroVisual
 function carrosselAplicarPosicoes() {
 
+    // sem transição durante o giro: a transição de .6s da carta
+    // fazia ela ficar atrasada/fantasma em giro rápido
+    track.classList.add("girando");
+
     const filhos = track.children;
     const total = ordem.length;
 
@@ -19421,7 +19428,7 @@ function carrosselAplicarPosicoes() {
         el.style.opacity = opacidade;
         el.style.filter =
             `brightness(${Math.max(1 - Math.abs(d) * 0.14, 0.55)}) saturate(${Math.max(1 - Math.abs(d) * 0.18, 0.45)})`;
-        el.style.zIndex = 100 - Math.abs(d);
+        el.style.zIndex = Math.round(100 - Math.abs(d) * 10);
     }
 }
 
@@ -19481,6 +19488,8 @@ function carrosselCommit(alvoReal) {
     centro = ((alvoReal % total) + total) % total;
 
     resortearPrecoCentro(ordem[centro]);
+
+    track.classList.remove("girando");
 
     render();
 
