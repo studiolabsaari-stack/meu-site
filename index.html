@@ -12363,6 +12363,64 @@ button:focus-visible,
     .carrossel-dots { top: 8px; }
     .stage::after { bottom: -150px; }
 }
+
+/* =========================================================
+   ABERTURA DE PACOTE v2 (2026-12-20): suspense antes de
+   virar carta rara+, explosão de partículas na cor da
+   raridade, banner e vibração proporcionais ao tier.
+========================================================= */
+.dex-suspense {
+    position: fixed; inset: 0; z-index: 400;
+    pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 50%,
+        transparent 30%, rgba(0,0,0,0.82) 100%);
+    transition: opacity 0.45s ease;
+}
+.dex-suspense.ativo { opacity: 1; }
+.dex-suspense .brilho {
+    position: absolute; left: 50%; top: 50%;
+    width: 62vmin; height: 62vmin;
+    transform: translate(-50%,-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle,
+        var(--cor-raridade, #fff) 0%, transparent 65%);
+    opacity: 0.35;
+    animation: dexSuspensePulso 0.55s ease-in-out infinite alternate;
+}
+@keyframes dexSuspensePulso {
+    from { transform: translate(-50%,-50%) scale(0.82); opacity: 0.22; }
+    to   { transform: translate(-50%,-50%) scale(1.08); opacity: 0.5; }
+}
+.dex-particula {
+    position: fixed; z-index: 401;
+    width: 9px; height: 9px; border-radius: 2px;
+    pointer-events: none;
+}
+.dex-banner-raridade {
+    position: fixed; left: 50%; top: 16%;
+    transform: translate(-50%,-50%) scale(0.6);
+    z-index: 402; pointer-events: none;
+    font-size: clamp(28px, 6vw, 54px); font-weight: 900;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--cor-raridade, #fff);
+    text-shadow: 0 0 24px var(--cor-raridade, #fff),
+                 0 4px 10px rgba(0,0,0,0.8);
+    opacity: 0;
+}
+.dex-banner-raridade.pop {
+    animation: dexBannerPop 1.5s cubic-bezier(.2,.9,.25,1) forwards;
+}
+@keyframes dexBannerPop {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.6); }
+    18%  { opacity: 1; transform: translate(-50%,-50%) scale(1.12); }
+    30%  { transform: translate(-50%,-50%) scale(1); }
+    78%  { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%,-62%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dex-suspense .brilho { animation: none; }
+    .dex-banner-raridade.pop { animation-duration: 0.01ms; }
+}
 </style>
 </head>
 
@@ -20237,6 +20295,9 @@ pvMainCard.addEventListener("click", function(evento) {
     pvEstado = "revelando";
     pvStage.classList.remove("pv-peek");
     pvMainCard.classList.add("pv-reveal");
+    if (window.dexEfeitoSuspense) {
+        window.dexEfeitoSuspense(pacoteEstado.cartas[pvIndice]);
+    }
 
     setTimeout(function() {
 
@@ -20251,6 +20312,9 @@ pvMainCard.addEventListener("click", function(evento) {
         pvMainCard.classList.remove("pv-reveal");
         pvMainCard.classList.add("pv-show");
         pvEstado = "mostrando";
+        if (window.dexEfeitoExplosao) {
+            window.dexEfeitoExplosao(pacoteEstado.cartas[pvIndice]);
+        }
 
         // a carta revelada fica parada até o jogador clicar
         // nela ou em qualquer lugar (não sai sozinha)
@@ -27445,6 +27509,88 @@ document.addEventListener("error", function (e) {
     } else {
         montarDots();
     }
+})();
+</script>
+
+<script>
+/* Efeitos da abertura: suspense + explosão por tier de raridade.
+   Comum/incomum: nada (revelação rápida continua rápida).
+   Rara pra cima: escurece, pulsa na cor, explode partículas,
+   banner com o nome da raridade e vibração no celular. */
+(function () {
+    var TIERS = ["comum","incomum","rara","rara dupla",
+        "ilustração rara","rara ultra","ilustração rara especial",
+        "rara mega ataque","mega hiper rara"];
+    function tierDe(info) {
+        if (!info || !info.raridade) return 0;
+        var t = TIERS.indexOf(info.raridade.nome);
+        return t < 0 ? 0 : t;
+    }
+    function corDe(info) {
+        return (info && info.raridade && info.raridade.cor) || "#ffffff";
+    }
+    var suspense = null;
+    window.dexEfeitoSuspense = function (info) {
+        if (tierDe(info) < 2) return;
+        if (!suspense) {
+            suspense = document.createElement("div");
+            suspense.className = "dex-suspense";
+            suspense.innerHTML = '<div class="brilho"></div>';
+            document.body.appendChild(suspense);
+        }
+        suspense.style.setProperty("--cor-raridade", corDe(info));
+        requestAnimationFrame(function () {
+            suspense.classList.add("ativo");
+        });
+        if (navigator.vibrate) navigator.vibrate(30);
+    };
+    window.dexEfeitoExplosao = function (info) {
+        if (suspense) suspense.classList.remove("ativo");
+        var tier = tierDe(info);
+        if (tier < 2) return;
+        var cor = corDe(info);
+        var reduzido = window.matchMedia &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduzido) {
+            var qtd = 26 + tier * 14;
+            for (var i = 0; i < qtd; i++) {
+                var el = document.createElement("div");
+                el.className = "dex-particula";
+                el.style.background = i % 4 === 0 ? "#ffffff" : cor;
+                el.style.left = "50%";
+                el.style.top = "50%";
+                document.body.appendChild(el);
+                var ang = Math.random() * Math.PI * 2;
+                var dist = 140 + Math.random() * (180 + tier * 36);
+                var dx = Math.cos(ang) * dist;
+                var dy = Math.sin(ang) * dist - 60;
+                el.animate([
+                    { transform: "translate(-50%,-50%) rotate(0deg) scale(1)",
+                      opacity: 1 },
+                    { transform: "translate(calc(-50% + " + dx + "px)," +
+                        " calc(-50% + " + (dy + 190) + "px)) rotate(" +
+                        (Math.random() * 540 - 270) + "deg) scale(0.4)",
+                      opacity: 0 }
+                ], { duration: 950 + Math.random() * 650,
+                     easing: "cubic-bezier(.15,.8,.35,1)" }
+                ).onfinish = (function (n) {
+                    return function () { n.remove(); };
+                })(el);
+            }
+        }
+        var banner = document.createElement("div");
+        banner.className = "dex-banner-raridade";
+        banner.style.setProperty("--cor-raridade", cor);
+        banner.textContent = info.raridade.nome + "!";
+        document.body.appendChild(banner);
+        requestAnimationFrame(function () {
+            banner.classList.add("pop");
+        });
+        setTimeout(function () { banner.remove(); }, 1700);
+        if (navigator.vibrate) {
+            navigator.vibrate(tier >= 5 ? [60, 40, 90] : [45, 30, 60]);
+        }
+    };
 })();
 </script>
 </body>
