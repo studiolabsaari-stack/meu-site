@@ -27877,5 +27877,29 @@ document.addEventListener("error", function (e) {
 })();
 </script>
 
+<!-- MOBILE-RESUMO-INICIO-V1 -->
+<style>
+@media (max-width:760px){
+  /* RESGATADO: carta dimensionada pela LARGURA (a fórmula por
+     altura encolhia pra ~43px com a barra do navegador) */
+  .resumo-box{width:94vw!important;max-height:94dvh!important;overflow-y:auto}
+  .resumo-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;width:100%}
+  .resumo-item.com-arte{border-radius:8px}
+  .resumo-item-badge{font-size:9px;padding:2px 6px}
+  .resumo-item-nome{font-size:8px}
+  .resumo-box{padding:14px 12px!important}
+  .resumo-titulo{font-size:28px!important;margin-bottom:4px!important}
+  .resumo-total{font-size:15px!important;margin-bottom:8px!important}
+  .resumo-grid{padding:8px 2px 4px!important;margin-bottom:8px!important}
+  .resumo-info{font-size:13px;margin:6px 0 2px}
+  .resumo-acoes{margin:8px 0 2px;gap:8px}
+  .resumo-acao-btn{min-height:44px;padding:9px 14px;font-size:14px}
+  .resumo-box{width:min(94vw,360px)!important}
+  .resumo-acoes{flex-wrap:nowrap}
+  .resumo-acao-btn{font-size:12.5px;padding:8px 10px;white-space:nowrap}
+  .resumo-ok-wrap{width:180px;height:64px}
+}
+</style>
+
 </body>
 </html>
