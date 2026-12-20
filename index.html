@@ -12531,28 +12531,40 @@ button:focus-visible,
 
 
 
-/* logo da coleção: centralizado na frente, no meio embaixo
-   das cartas, reto e sem fundo (pedido do Gustavo) */
+
+/* logo da coleção no canto inferior esquerdo (quadrado
+   vermelho do Gustavo): logo NA FRENTE, cartas da coleção
+   do booster central atrás dele, sem fundo */
 #boosters .booster-logo {
-    left: 50% !important;
+    left: clamp(62px, 5vw, 84px) !important;
     right: auto !important;
-    bottom: clamp(4px, 1vh, 10px) !important;
-    transform: translateX(-50%) !important;
-    transform-origin: center bottom;
+    bottom: clamp(6px, 1vh, 12px) !important;
+    transform: none !important;
+    transform-origin: left bottom;
     z-index: 6 !important;
-    width: clamp(170px, 16vw, 300px) !important;
-    max-height: 118px !important;
+    width: clamp(220px, 20vw, 340px) !important;
+    max-height: 132px !important;
     padding: 0 !important;
     background: none !important;
     border: none !important;
     backdrop-filter: none !important;
+    object-fit: contain;
+    object-position: left bottom;
 }
 #boosters .booster-logo:hover,
 #boosters .booster-logo:focus-visible {
-    transform: translateX(-50%) scale(1.04) !important;
+    transform: scale(1.04) !important;
+}
+#boosters .ddp-preview {
+    left: clamp(62px, 5vw, 84px) !important;
+    bottom: clamp(44px, 7vh, 72px) !important;
+    width: clamp(220px, 20vw, 340px) !important;
+    z-index: 3 !important;
 }
 @media (max-width: 1150px) {
-    #boosters .booster-logo { display: none !important; }
+    #boosters .booster-logo, #boosters .ddp-preview {
+        display: none !important;
+    }
 }
 </style>
 </head>
