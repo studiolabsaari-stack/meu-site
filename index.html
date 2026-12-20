@@ -12541,6 +12541,14 @@ button:focus-visible,
     border-radius: 16px;
     backdrop-filter: blur(6px);
 }
+
+/* logo da expansão: arte vem inclinada, gira de volta pra
+   nivelar o texto (2026-12-20, apontado pelo Gustavo) */
+#boosters .booster-logo { transform: rotate(2.5deg) !important; }
+#boosters .booster-logo:hover,
+#boosters .booster-logo:focus-visible {
+    transform: rotate(2.5deg) scale(1.04) !important;
+}
 </style>
 </head>
 
