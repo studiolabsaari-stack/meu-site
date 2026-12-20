@@ -12313,6 +12313,56 @@ button:focus-visible,
         max-width: calc(100vw - 24px);
     }
 }
+
+/* =========================================================
+   CARROSSEL BOOSTERS v2 (2026-12-20) — referências: jogos
+   gacha/de cartas e carrosséis "peek": central grande e
+   nítida, vizinhas menores/esmaecidas espiando, escala e
+   névoa contínuas com a distância, indicadores de posição.
+========================================================= */
+/* sombra no chão sob o booster central */
+.stage::after {
+    content: "";
+    position: absolute;
+    left: 50%; bottom: -185px;
+    width: min(420px, 60vw); height: 54px;
+    transform: translateX(-50%);
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 70%);
+    pointer-events: none;
+    z-index: 0;
+}
+/* central com presença: sombra forte + contorno da raridade */
+.card.center .card-face {
+    box-shadow:
+        0 22px 44px rgba(0,0,0,0.65),
+        0 0 0 2px var(--rarity-color, rgba(255,255,255,0.35)),
+        0 0 34px var(--rarity-color, rgba(255,255,255,0.25));
+}
+/* preço: destaque no centro, discreto nas laterais */
+.card .card-price { transition: opacity 0.35s ease, scale 0.35s ease; }
+.card:not(.center) .card-price { opacity: 0.5; scale: 0.88; }
+.card.center .card-price { opacity: 1; scale: 1.06; }
+/* pontinhos de posição */
+.carrossel-dots {
+    position: absolute;
+    left: 50%; top: 14px;
+    transform: translateX(-50%);
+    display: flex; gap: 7px;
+    z-index: 25; pointer-events: none;
+}
+.carrossel-dots span {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+.carrossel-dots span.ativo {
+    background: #ADFF2F;
+    transform: scale(1.45);
+}
+@media (max-width: 760px) {
+    .carrossel-dots { top: 8px; }
+    .stage::after { bottom: -150px; }
+}
 </style>
 </head>
 
@@ -18779,11 +18829,11 @@ function render() {
 
             const escala =
                 Math.max(
-                    1 -
+                    1.06 -
                     Math.abs(distancia) *
-                    0.10,
+                    0.13,
 
-                    0.60
+                    0.58
                 );
 
 
@@ -18792,11 +18842,14 @@ function render() {
             ========================= */
 
             const opacidade =
-                Math.abs(distancia) > 3
+                Math.abs(distancia) > 3.5
                     ? 0
-                    : 1 -
-                      Math.abs(distancia) *
-                      0.12;
+                    : Math.max(
+                        1 -
+                        Math.abs(distancia) *
+                        0.16,
+                        0.35
+                    );
 
 
             /* =========================
@@ -18805,7 +18858,7 @@ function render() {
 
             const baseTransform =
 
-                `translateX(${x}px) translateZ(${z}px) rotateY(${rotacao}deg) scale(${escala})`;
+                `translateX(${x}px) translateY(${Math.pow(Math.abs(distancia), 1.5) * 14}px) translateZ(${z}px) rotateY(${rotacao}deg) scale(${escala})`;
 
             carta.style.transform =
                 baseTransform;
@@ -18813,6 +18866,11 @@ function render() {
 
             carta.style.opacity =
                 opacidade;
+
+            // névoa de profundidade: laterais mais escuras e
+            // menos saturadas, centro nítido (padrão gacha)
+            carta.style.filter =
+                `brightness(${Math.max(1 - Math.abs(distancia) * 0.14, 0.55)}) saturate(${Math.max(1 - Math.abs(distancia) * 0.18, 0.45)})`;
 
 
             carta.style.zIndex =
@@ -19131,14 +19189,16 @@ function carrosselAplicarPosicoes() {
         const radianos = angulo * Math.PI / 180;
         const x = Math.sin(radianos) * RAIO;
         const z = Math.cos(radianos) * RAIO - RAIO;
-        const escala = Math.max(1 - Math.abs(d) * 0.10, 0.60);
-        const opacidade = Math.abs(d) > 3 ? 0 : 1 - Math.abs(d) * 0.12;
+        const escala = Math.max(1.06 - Math.abs(d) * 0.13, 0.58);
+        const opacidade = Math.abs(d) > 3.5 ? 0 : Math.max(1 - Math.abs(d) * 0.16, 0.35);
 
         const el = filhos[i];
 
         el.style.transform =
-            `translateX(${x}px) translateZ(${z}px) rotateY(${-angulo}deg) scale(${escala})`;
+            `translateX(${x}px) translateY(${Math.pow(Math.abs(d), 1.5) * 14}px) translateZ(${z}px) rotateY(${-angulo}deg) scale(${escala})`;
         el.style.opacity = opacidade;
+        el.style.filter =
+            `brightness(${Math.max(1 - Math.abs(d) * 0.14, 0.55)}) saturate(${Math.max(1 - Math.abs(d) * 0.18, 0.45)})`;
         el.style.zIndex = 100 - Math.abs(d);
     }
 }
@@ -27344,6 +27404,48 @@ document.addEventListener("error", function (e) {
     var alvo = e.target;
     if (alvo && alvo.tagName === "IMG") alvo.classList.add("img-quebrada");
 }, true);
+</script>
+
+<script>
+/* Pontinhos de posição do carrossel de boosters: observam qual
+   carta está com .center e acendem o ponto correspondente. */
+(function () {
+    function montarDots() {
+        var stage = document.querySelector("#boosters .stage");
+        var track = document.getElementById("track");
+        if (!stage || !track) return;
+        var dots = stage.querySelector(".carrossel-dots");
+        if (!dots) {
+            dots = document.createElement("div");
+            dots.className = "carrossel-dots";
+            dots.setAttribute("aria-hidden", "true");
+            stage.appendChild(dots);
+        }
+        function atualizar() {
+            var cartas = track.children;
+            if (dots.children.length !== cartas.length) {
+                dots.innerHTML = "";
+                for (var i = 0; i < cartas.length; i++) {
+                    dots.appendChild(document.createElement("span"));
+                }
+            }
+            for (var j = 0; j < cartas.length; j++) {
+                dots.children[j].classList.toggle(
+                    "ativo", cartas[j].classList.contains("center"));
+            }
+        }
+        new MutationObserver(atualizar).observe(track, {
+            childList: true, subtree: true,
+            attributes: true, attributeFilter: ["class"]
+        });
+        atualizar();
+    }
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", montarDots);
+    } else {
+        montarDots();
+    }
+})();
 </script>
 </body>
 </html>
