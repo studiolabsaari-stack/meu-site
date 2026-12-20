@@ -12493,6 +12493,41 @@ button:focus-visible,
     #boosters { --card-h: clamp(260px, 44dvh, 400px); }
     #boosters .booster-logo { display: none !important; }
 }
+
+/* =========================================================
+   JANELA FINA (2026-12-20): hexágonos decorativos atrás do
+   carrossel e somem em janela estreita, logo da expansão
+   some, COMPRAR encolhe sem cortar o texto e o menu rola.
+========================================================= */
+#boosters .booster-edge-left, #boosters .booster-edge-right {
+    z-index: 0 !important;
+    max-width: 30vw !important;
+}
+#boosters .stage, #boosters .bottom { position: relative; z-index: 2; }
+#boosters .btn {
+    min-width: 0 !important;
+    width: min(320px, 74vw);
+    min-height: clamp(84px, 14dvh, 120px) !important;
+}
+@media (max-width: 1150px) {
+    #boosters .booster-edge-left, #boosters .booster-edge-right {
+        opacity: 0.35;
+        max-width: 22vw !important;
+    }
+    #boosters .booster-logo { display: none !important; }
+}
+@media (max-width: 760px) {
+    #boosters .booster-edge-left, #boosters .booster-edge-right {
+        display: none !important;
+    }
+    .neon-menu-items {
+        overflow-x: auto;
+        scrollbar-width: none;
+        max-width: 62vw;
+    }
+    .neon-menu-items::-webkit-scrollbar { display: none; }
+    .neon-menu-item { font-size: 12px !important; padding: 8px 10px !important; white-space: nowrap; }
+}
 </style>
 </head>
 
