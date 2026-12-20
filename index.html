@@ -12588,6 +12588,26 @@ button:focus-visible,
 
 /* giro do carrossel sem fantasma: sem transição enquanto gira */
 #boosters .track.girando .card { transition: none !important; }
+
+/* BARALHO responsivo (2026-12-20): carta pela altura da
+   tela, sem descer 55px pra fora nem cortar embaixo */
+.baralho-wrap {
+    --card-h: clamp(230px, 44dvh, 460px);
+    --deck-card-w: calc(var(--card-h) * 5 / 7);
+    gap: 14px !important;
+    justify-content: flex-start !important;
+    padding-top: clamp(8px, 2dvh, 24px);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+.baralho-wrap .deck-slots {
+    transform: none !important;
+    height: calc(var(--card-h) + 120px) !important;
+    width: min(94vw, 760px) !important;
+}
+@media (max-width: 640px) {
+    .baralho-wrap { --card-h: clamp(170px, min(38dvh, 54vw), 300px); }
+}
 </style>
 </head>
 
