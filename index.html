@@ -12189,6 +12189,130 @@ body.autenticando .ajuda-flutuante { display: none; }
     .ajuda-flutuante { right: 12px; bottom: 12px; width: 44px; height: 44px; }
 }
 
+
+/* =========================================================
+   CORREÇÕES DE INTERFACE (auditoria 2026-12-20)
+   Erros clássicos encontrados e corrigidos:
+   1. elemento fixo sobrepondo o menu e roubando o clique
+      (.submenu ficava sobre a navbar e bloqueava PERFIL);
+   2. contraste: item ativo e saldo ilegíveis quando a
+      imagem de fundo não carrega (sem cor de reserva);
+   3. rolagem horizontal (overflow) em todas as telas;
+   4. logo maior que a barra, vazando por cima/baixo;
+   5. alvo de toque pequeno e foco invisível;
+   6. excesso de blur/animação sem respeitar quem pede
+      menos movimento.
+========================================================= */
+html, body { overflow-x: clip; max-width: 100%; }
+.page { overflow-x: clip; }
+img { max-width: 100%; }
+img.img-quebrada { opacity: 0 !important; }
+
+/* navbar sempre acima do conteúdo; submenu ABAIXO dela */
+.navbar { z-index: 100; }
+.submenu {
+    top: 76px !important;
+    z-index: 90;
+    border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+
+/* logo dentro da barra, sem vazar */
+.topbar-logo-img {
+    height: 52px !important;
+    max-width: 150px;
+    object-fit: contain;
+}
+
+/* item ativo legível mesmo sem a imagem de fundo */
+.nav-button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+}
+.nav-button:hover,
+.nav-button:focus-visible,
+.nav-button.active {
+    background-color: #ADFF2F;
+    color: #0b2600;
+    border-radius: 999px;
+}
+
+/* saldo legível (antes: preto sobre fundo escuro) */
+.coins {
+    color: #ffffff !important;
+    background-color: rgba(10, 14, 20, 0.72);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 999px;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+#coinsValor { color: inherit; }
+
+/* foco visível para teclado */
+.nav-button:focus-visible,
+.sub-button:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+    outline: 2px solid #ADFF2F;
+    outline-offset: 2px;
+}
+
+/* celular: menu rolável sem espremer, submenu abaixo da barra */
+@media (max-width: 760px) {
+    .navbar { height: auto; min-height: 56px; padding-top: 6px; padding-bottom: 6px; }
+    .nav-left { margin-left: 58px; min-width: 0; flex: 1; }
+    .topbar-logo-img { height: 38px !important; max-width: 54px; }
+    .nav-menu {
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        max-width: 100%;
+    }
+    .nav-menu::-webkit-scrollbar { display: none; }
+    .submenu { top: 68px !important; max-width: calc(100vw - 16px); }
+    .sub-button { padding: 10px 14px; font-size: 13px; }
+    /* blur pesado custa caro no celular */
+    .submenu, .melhoria-overlay, .tutorial-overlay {
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+    }
+}
+
+/* quem pede menos movimento, recebe menos movimento */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* saldo: sem glitch a cada tick da renda (piscava rosa cortado) */
+#coinsValor.saldo-glitch { animation: none !important; color: inherit !important; clip-path: none !important; }
+.coins { padding: 8px 16px !important; font-size: 16px; }
+@media (max-width: 760px) {
+    .coins { padding: 6px 10px !important; font-size: 13px; }
+    /* balão de hover não faz sentido no toque e estourava a largura */
+    .inicio-booster-balao { display: none !important; }
+}
+
+@media (max-width: 760px) {
+    .inicio-booster-balao, .inicio-booster-balao-texto { display: none !important; }
+    .inicio-booster-stack { max-width: calc(100vw - 24px); }
+}
+
+@media (max-width: 760px) {
+    /* posição fixa em px pensada só pro desktop */
+    .inicio-booster-stack {
+        left: 12px !important;
+        bottom: 92px !important;
+        transform: scale(0.78);
+        transform-origin: left bottom;
+        max-width: calc(100vw - 24px);
+    }
+}
 </style>
 </head>
 
@@ -27212,5 +27336,14 @@ document.addEventListener("DOMContentLoaded", function() {
 </div>
 
 
+
+<script>
+/* Imagem externa que falhar some em silêncio, sem mostrar
+   texto alternativo quebrado nem empurrar o layout. */
+document.addEventListener("error", function (e) {
+    var alvo = e.target;
+    if (alvo && alvo.tagName === "IMG") alvo.classList.add("img-quebrada");
+}, true);
+</script>
 </body>
 </html>
