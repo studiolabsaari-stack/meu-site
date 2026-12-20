@@ -12473,6 +12473,26 @@ button:focus-visible,
         grid-template-columns: repeat(2, minmax(0, calc((100dvh - 520px) * 5 / 21))) !important;
     }
 }
+
+/* =========================================================
+   CARROSSEL responsivo (2026-12-20): booster dimensionado
+   pela ALTURA (antes 58vw = 600px em ultrawide, preço atrás
+   do COMPRAR) e sem as margens fixas de 220px/150px.
+========================================================= */
+#boosters { --card-h: clamp(280px, 50dvh, 540px); }
+#boosters .stage { height: calc(var(--card-h) + 84px) !important; }
+#boosters .track { margin-top: 0 !important; }
+#boosters .bottom { margin-top: 30px !important; }
+#boosters .bottom .btn-container { margin-top: 0 !important; }
+#boosters .booster-logo {
+    width: clamp(170px, 17vw, 320px) !important;
+    max-height: 120px !important;
+}
+#boosters .booster-nav-area { top: 50% !important; gap: min(46vw, 760px) !important; }
+@media (max-width: 640px) {
+    #boosters { --card-h: clamp(260px, 44dvh, 400px); }
+    #boosters .booster-logo { display: none !important; }
+}
 </style>
 </head>
 
