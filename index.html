@@ -12566,6 +12566,12 @@ button:focus-visible,
         display: none !important;
     }
 }
+
+/* trava de resolução da tela BOOSTER (2026-12-20): nada
+   vaza da janela, em qualquer tamanho */
+#boosters { overflow: hidden !important; max-width: 100vw; }
+#boosters .stage { max-width: 100vw !important; }
+#boosters .booster-logo, #boosters .ddp-preview { max-width: 26vw !important; }
 </style>
 </head>
 
