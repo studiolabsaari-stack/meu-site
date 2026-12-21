@@ -20594,8 +20594,26 @@ function mostrarResumoPacote() {
 
         const item = document.createElement("div");
 
-        item.className = "resumo-item";
+        item.className = "resumo-item clicavel";
         item.style.setProperty("--rc", info.raridade.cor);
+        item.style.cursor = "pointer";
+        item.setAttribute("role", "button");
+        item.setAttribute("tabindex", "0");
+        item.setAttribute("aria-label", "Ver carta " + formatarNumeroCarta(info.numero) + " grande");
+        // tocar na carta abre o mesmo flip 3D da coleção (gira e
+        // mostra grande), só visualização — fechar volta ao resumo
+        const abrirResumoFlip = function() {
+            if (document.querySelector(".dex-flip-overlay")) {
+                fecharFlip3D();
+                return;
+            }
+            abrirFlip3D(item, info.numero, obterImagemCarta(info.numero),
+                        info.raridade, obterCorTipoPorNumero(info.numero), true);
+        };
+        item.addEventListener("click", abrirResumoFlip);
+        item.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abrirResumoFlip(); }
+        });
 
         // se a carta tem arte própria, mostra ela preenchendo o
         // item (mesmo esquema usado no pv-front/holo-card)
