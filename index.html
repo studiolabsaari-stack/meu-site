@@ -27919,5 +27919,17 @@ document.addEventListener("error", function (e) {
 }
 </style>
 
+<!-- MOBILE-BARALHO-V1 -->
+<style>
+@media (max-width:760px){
+  .baralho-wrap{--card-h:clamp(170px,min(36dvh,50vw),260px)!important;--deck-card-w:calc(var(--card-h)*5/7)}
+  .deck-slot-left{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-0.58)) translateY(14px) rotate(-6deg)!important}
+  .deck-slot-right{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*0.58)) translateY(14px) rotate(6deg)!important}
+  .deck-slot-center{transform:translate(-50%,-50%) translateY(-10px) scale(1.05)!important}
+  .deck-slot-selo{max-width:34vw}
+  .deck-slot-selo img{max-width:100%;height:auto}
+}
+</style>
+
 </body>
 </html>
