@@ -26852,7 +26852,7 @@ function abrirFlip3D(slotEl, numero, imagemCarta, raridade, corTipo, somenteVisu
     const cy    = window.innerHeight / 2;
 
     // dimensões do card ampliado — mesma proporção 5:7 do .dex-slot
-    const flipW = Math.min(Math.max(180, window.innerWidth  * 0.28), 340);
+    const flipW = window.innerWidth <= 760 ? Math.min(window.innerWidth * 0.84, 360) : Math.min(Math.max(180, window.innerWidth * 0.28), 340); // celular: carta maior (pedido 2026-12-20)
     const flipH = flipW * 7 / 5;
 
     // deslocamento relativo ao centro do stage (50vw / 50vh)
