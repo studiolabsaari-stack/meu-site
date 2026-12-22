@@ -27269,5 +27269,38 @@ document.addEventListener("error", function (e) {
   }
 })();
 </script>
+<!-- FLIP-CSS-BOOSTER-V1 -->
+<style>
+@keyframes flipCssBooster{
+  0%{transform:translate(var(--fly-x,0px),var(--fly-y,0px)) rotateY(180deg) scale(var(--fly-scale,.4))}
+  70%{transform:translate(0,0) rotateY(1080deg) scale(1.03)}
+  84%{transform:translate(0,0) rotateY(1080deg) scale(1.2)}
+  92%{transform:translate(0,0) rotateY(1080deg) scale(1.04)}
+  100%{transform:translate(0,0) rotateY(1080deg) scale(1)}
+}
+.dex-flip-card.flip-css{animation:flipCssBooster 1.4s cubic-bezier(.45,.05,.2,1) forwards}
+@media (max-width:760px){.dex-flip-card.flip-css{animation-duration:1.1s}}
+</style>
+<script>
+(function(){
+  if(typeof animarAberturaFlip!=='function') return;
+  animarAberturaFlip=function(card,flyX,flyY,escala,dur,aoMeio,aoFim){
+    card.style.setProperty('--fly-x',flyX+'px');
+    card.style.setProperty('--fly-y',flyY+'px');
+    card.style.setProperty('--fly-scale',escala);
+    card.classList.remove('flip-css'); void card.offsetWidth;
+    card.classList.add('flip-css');
+    var total=window.innerWidth<=760?1100:1400;
+    setTimeout(function(){ if(aoMeio)aoMeio(); }, total*0.55);
+    card.addEventListener('animationend',function fim(e){
+      if(e.animationName!=='flipCssBooster')return;
+      card.removeEventListener('animationend',fim);
+      card.classList.remove('flip-css');
+      card.style.transform='translate(0,0) rotateY(0deg) scale(1)';
+      if(aoFim)aoFim();
+    });
+  };
+})();
+</script>
 </body>
 </html>
