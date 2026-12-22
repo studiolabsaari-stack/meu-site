@@ -28067,9 +28067,9 @@ document.addEventListener("error", function (e) {
   document.body.appendChild(v);
   function sync(){
     var c=document.getElementById('dex');
-    v.style.display=(c&&c.classList.contains('active'))?'block':'none';
+    v.style.display=(c&&c.style.display!=='none')?'block':'none';
   }
-  new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
+  new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','style']});
   sync();
 })();
 </script>
