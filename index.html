@@ -27973,13 +27973,10 @@ document.addEventListener("error", function (e) {
       var exp = EXPANSOES[((i % EXPANSOES.length) + EXPANSOES.length) % EXPANSOES.length];
       var url = urlVideo(exp);
       if(!url || pool[url]) return;
-      var v = document.createElement("video");
-      v.muted = true; v.playsInline = true; v.preload = window.matchMedia("(max-width: 600px)").matches ? "metadata" : "auto";
-      v.style.display = "none"; v.setAttribute("aria-hidden","true");
-      v.src = url;
-      document.body.appendChild(v);
-      pool[url] = v;
-      v.load();
+      var l = document.createElement("link");
+      l.rel = "preload"; l.as = "video"; l.href = url;
+      document.head.appendChild(l);
+      pool[url] = l;
     }catch(e){}
   }
   function preCarregarVizinhos(){
@@ -28009,8 +28006,6 @@ document.addEventListener("error", function (e) {
     trocarVideoDexHero=function(url,op){ preparar(); orig(url,op); var v=preparar();
       if(v){ v.addEventListener('loadeddata',tentarTocar,{once:true}); v.addEventListener('canplay',tentarTocar,{once:true}); setTimeout(tentarTocar,800); } };
   }
-  document.addEventListener('touchstart',tentarTocar,{passive:true});
-  document.addEventListener('click',tentarTocar);
 })();
 </script>
 <!-- FLIP-LEVE-MOBILE-V1 -->
