@@ -27925,13 +27925,13 @@ document.addEventListener("error", function (e) {
 <style>
 @media (max-width:760px){
   .baralho-wrap{--card-h:clamp(150px,42vw,220px)!important;--deck-card-w:calc(var(--card-h)*5/7)}
-  .deck-slot-left{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-1.04))!important}
-  .deck-slot-right{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*1.04))!important}
-  .deck-slot-center{transform:translate(-50%,-50%)!important}
+  .deck-slot-left{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-1.07)) translateY(5px) rotate(-3deg)!important}
+  .deck-slot-right{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*1.07)) translateY(5px) rotate(3deg)!important}
+  .deck-slot-center{transform:translate(-50%,-50%) translateY(-5px) scale(1.02)!important}
   .deck-slot-selo{max-width:34vw}
-  .deck-slot-left:hover,.deck-slots:hover .deck-slot-left:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-1.04)) scale(1.03)!important}
-  .deck-slot-right:hover,.deck-slots:hover .deck-slot-right:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*1.04)) scale(1.03)!important}
-  .deck-slot-center:hover,.deck-slots:hover .deck-slot-center:hover{transform:translate(-50%,-50%) scale(1.03)!important}
+  .deck-slot-left:hover,.deck-slots:hover .deck-slot-left:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-1.07)) translateY(0) rotate(-3deg) scale(1.04)!important}
+  .deck-slot-right:hover,.deck-slots:hover .deck-slot-right:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*1.07)) translateY(0) rotate(3deg) scale(1.04)!important}
+  .deck-slot-center:hover,.deck-slots:hover .deck-slot-center:hover{transform:translate(-50%,-50%) translateY(-8px) scale(1.05)!important}
   .deck-slot-selo img{max-width:100%;height:auto}
 }
 </style>
