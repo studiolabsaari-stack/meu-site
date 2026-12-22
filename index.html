@@ -28059,14 +28059,14 @@ document.addEventListener("error", function (e) {
 .dex-hero-video{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;z-index:0!important;pointer-events:none!important}
 .dex-hero-video video{width:100%!important;height:100%!important;object-fit:cover!important;pointer-events:none!important}
 .dex-fase-destaques::before{display:none!important}
-#colecao .dex-wrap{position:relative;z-index:1}
+#dex .dex-wrap{position:relative;z-index:1}
 </style>
 <script>
 (function(){
   var v=document.querySelector('.dex-hero-video'); if(!v) return;
   document.body.appendChild(v);
   function sync(){
-    var c=document.getElementById('colecao');
+    var c=document.getElementById('dex');
     v.style.display=(c&&c.classList.contains('active'))?'block':'none';
   }
   new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
