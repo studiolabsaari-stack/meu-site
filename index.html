@@ -27240,5 +27240,34 @@ document.addEventListener("error", function (e) {
   sync();
 })();
 </script>
+<!-- FLIP-OTIMIZADO-V1 -->
+<style>
+.dex-flip-card[data-animando-flip]{filter:none!important}
+.dex-flip-card[data-animando-flip] .dex-flip-front,
+.dex-flip-card[data-animando-flip] .dex-flip-back{box-shadow:none!important}
+</style>
+<script>
+(function(){
+  var pausados=[];
+  function pausarVideos(){
+    pausados=[];
+    document.querySelectorAll('video').forEach(function(v){
+      if(!v.paused){ v.pause(); pausados.push(v); }
+    });
+  }
+  function retomarVideos(){
+    pausados.forEach(function(v){ v.muted=true; var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){}); });
+    pausados=[];
+  }
+  if(typeof abrirFlip3D==='function'){
+    var origA=abrirFlip3D;
+    abrirFlip3D=function(){ pausarVideos(); return origA.apply(this,arguments); };
+  }
+  if(typeof fecharFlip3D==='function'){
+    var origF=fecharFlip3D;
+    fecharFlip3D=function(){ var r=origF.apply(this,arguments); setTimeout(retomarVideos,500); return r; };
+  }
+})();
+</script>
 </body>
 </html>
