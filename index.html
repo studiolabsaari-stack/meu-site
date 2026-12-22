@@ -27959,5 +27959,40 @@ document.addEventListener("error", function (e) {
   .expansao-boxes-nav.next{right:6px}
 }
 </style>
+<!-- PRELOAD-VIDEOS-DEX-V1 -->
+<script>
+(function(){
+  var pool = {};
+  function urlVideo(exp){
+    if(!exp) return null;
+    var pequeno = window.matchMedia("(max-width: 600px)").matches;
+    return (pequeno && exp.videoSmall) ? exp.videoSmall : exp.videoLarge;
+  }
+  function preCarregar(i){
+    try{
+      var exp = EXPANSOES[((i % EXPANSOES.length) + EXPANSOES.length) % EXPANSOES.length];
+      var url = urlVideo(exp);
+      if(!url || pool[url]) return;
+      var v = document.createElement("video");
+      v.muted = true; v.playsInline = true; v.preload = "auto";
+      v.style.display = "none"; v.setAttribute("aria-hidden","true");
+      v.src = url;
+      document.body.appendChild(v);
+      pool[url] = v;
+      v.load();
+    }catch(e){}
+  }
+  function preCarregarVizinhos(){
+    var atual = (typeof caixaExpansaoSelecionadaIndex === "number") ? caixaExpansaoSelecionadaIndex : 0;
+    var run = function(){ preCarregar(atual-1); preCarregar(atual+1); };
+    if(window.requestIdleCallback) requestIdleCallback(run,{timeout:2000}); else setTimeout(run,600);
+  }
+  if(typeof selecionarCaixaExpansao === "function"){
+    var original = selecionarCaixaExpansao;
+    selecionarCaixaExpansao = function(i){ original(i); preCarregarVizinhos(); };
+  }
+  window.addEventListener("load", preCarregarVizinhos);
+})();
+</script>
 </body>
 </html>
