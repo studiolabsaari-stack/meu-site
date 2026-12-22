@@ -27325,5 +27325,32 @@ document.addEventListener("error", function (e) {
 .dex-flip-card.flip-css{animation-timing-function:cubic-bezier(.25,.8,.35,1)!important}
 @media (max-width:760px){.dex-flip-card.flip-css{animation-duration:.9s!important}}
 </style>
+<!-- FLIP-VOLTA-CSS-V1 -->
+<style>
+@keyframes flipVoltaCss{
+  0%{transform:translate(0,0) rotateY(0deg) scale(1);opacity:1}
+  45%{transform:translate(calc(var(--fly-x,0px)*.4),calc(var(--fly-y,0px)*.4)) rotateY(360deg) scale(.85);opacity:1}
+  100%{transform:translate(var(--fly-x,0px),var(--fly-y,0px)) rotateY(720deg) scale(var(--fly-scale,.4));opacity:0}
+}
+.dex-flip-card.flip-volta{animation:flipVoltaCss .7s cubic-bezier(.25,.8,.35,1) forwards}
+</style>
+<script>
+(function(){
+  if(typeof animarFechamentoFlip!=='function') return;
+  animarFechamentoFlip=function(card,flyX,flyY,escala,dur,rx,ry,aoFim){
+    card.style.setProperty('--fly-x',flyX+'px');
+    card.style.setProperty('--fly-y',flyY+'px');
+    card.style.setProperty('--fly-scale',escala);
+    card.classList.remove('flip-volta'); void card.offsetWidth;
+    card.classList.add('flip-volta');
+    card.addEventListener('animationend',function fim(e){
+      if(e.animationName!=='flipVoltaCss')return;
+      card.removeEventListener('animationend',fim);
+      card.classList.remove('flip-volta');
+      if(aoFim)aoFim();
+    });
+  };
+})();
+</script>
 </body>
 </html>
