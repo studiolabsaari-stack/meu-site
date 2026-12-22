@@ -27929,9 +27929,15 @@ document.addEventListener("error", function (e) {
   .deck-slot-right{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*0.62)) translateY(18px) rotate(9deg)!important}
   .deck-slot-center{transform:translate(-50%,-50%) translateY(-16px) scale(1.08)!important}
   .deck-slot-selo{max-width:34vw}
-  .deck-slot-left:hover,.deck-slots:hover .deck-slot-left:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-0.62)) translateY(10px) rotate(-9deg) scale(1.04)!important}
-  .deck-slot-right:hover,.deck-slots:hover .deck-slot-right:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*0.62)) translateY(10px) rotate(9deg) scale(1.04)!important}
-  .deck-slot-center:hover,.deck-slots:hover .deck-slot-center:hover{transform:translate(-50%,-50%) translateY(-20px) scale(1.1)!important}
+  .deck-slot-left:hover,.deck-slots:hover .deck-slot-left:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-0.62)) translateY(6px) rotate(-9deg) scale(1.03)!important}
+  .deck-slot-right:hover,.deck-slots:hover .deck-slot-right:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*0.62)) translateY(6px) rotate(9deg) scale(1.03)!important}
+  .deck-slot-center:hover{transform:translate(-50%,-50%) translateY(-26px) scale(1.12)!important}
+  .deck-slots:hover .deck-slot-left{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-0.95)) translateY(-10px) rotate(0deg)!important;z-index:4}
+  .deck-slots:hover .deck-slot-center{transform:translate(-50%,-50%) translateY(-16px) scale(1.08)!important;z-index:3}
+  .deck-slots:hover .deck-slot-right{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*0.95)) translateY(-10px) rotate(0deg)!important;z-index:2}
+  .deck-slots:hover .deck-slot-left:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*-0.95)) translateY(-34px) rotate(0deg) scale(1.12)!important;z-index:10}
+  .deck-slots:hover .deck-slot-center:hover{transform:translate(-50%,-50%) translateY(-34px) scale(1.15)!important;z-index:10}
+  .deck-slots:hover .deck-slot-right:hover{transform:translate(-50%,-50%) translateX(calc(var(--deck-card-w)*0.95)) translateY(-34px) rotate(0deg) scale(1.12)!important;z-index:10}
   .deck-slot-selo img{max-width:100%;height:auto}
 }
 </style>
