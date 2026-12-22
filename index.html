@@ -27314,5 +27314,16 @@ document.addEventListener("error", function (e) {
   .dex-flip-front,.dex-flip-back{box-shadow:none!important}
 }
 </style>
+<!-- FLIP-RITMO-V1 -->
+<style>
+@keyframes flipCssBooster{
+  0%{transform:translate(var(--fly-x,0px),var(--fly-y,0px)) rotateY(180deg) scale(var(--fly-scale,.4))}
+  55%{transform:translate(0,0) rotateY(720deg) scale(1.05)}
+  82%{transform:translate(0,0) rotateY(1080deg) scale(1.12)}
+  100%{transform:translate(0,0) rotateY(1080deg) scale(1)}
+}
+.dex-flip-card.flip-css{animation-timing-function:cubic-bezier(.25,.8,.35,1)!important}
+@media (max-width:760px){.dex-flip-card.flip-css{animation-duration:.9s!important}}
+</style>
 </body>
 </html>
