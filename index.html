@@ -28013,5 +28013,41 @@ document.addEventListener("error", function (e) {
   document.addEventListener('click',tentarTocar);
 })();
 </script>
+<!-- FLIP-LEVE-MOBILE-V1 -->
+<style>
+@media (max-width:760px){
+  .dex-flip-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(4,5,10,.82)}
+}
+</style>
+<script>
+(function(){
+  if(typeof abrirFlip3D==='function'){
+    var orig=abrirFlip3D;
+    abrirFlip3D=function(){
+      var v=document.getElementById('dexHeroVideo');
+      if(v && !v.paused){ v.pause(); v.dataset.pausadoFlip='1'; }
+      orig.apply(this,arguments);
+      var card=document.querySelector('.dex-flip-card');
+      if(card && window.innerWidth<=760) card.dataset.flyDur='750';
+    };
+  }
+  if(typeof animarAberturaFlip==='function'){
+    var origA=animarAberturaFlip;
+    animarAberturaFlip=function(card,x,y,scale,dur,meio,fim){
+      if(window.innerWidth<=760) dur=Math.min(dur,750);
+      return origA(card,x,y,scale,dur,meio,fim);
+    };
+  }
+  if(typeof fecharFlip3D==='function'){
+    var origF=fecharFlip3D;
+    fecharFlip3D=function(){
+      var r=origF.apply(this,arguments);
+      setTimeout(function(){ var v=document.getElementById('dexHeroVideo');
+        if(v && v.dataset.pausadoFlip){ delete v.dataset.pausadoFlip; v.muted=true; var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){}); } },900);
+      return r;
+    };
+  }
+})();
+</script>
 </body>
 </html>
