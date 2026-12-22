@@ -27974,7 +27974,7 @@ document.addEventListener("error", function (e) {
       var url = urlVideo(exp);
       if(!url || pool[url]) return;
       var v = document.createElement("video");
-      v.muted = true; v.playsInline = true; v.preload = "auto";
+      v.muted = true; v.playsInline = true; v.preload = window.matchMedia("(max-width: 600px)").matches ? "metadata" : "auto";
       v.style.display = "none"; v.setAttribute("aria-hidden","true");
       v.src = url;
       document.body.appendChild(v);
@@ -27992,6 +27992,25 @@ document.addEventListener("error", function (e) {
     selecionarCaixaExpansao = function(i){ original(i); preCarregarVizinhos(); };
   }
   window.addEventListener("load", preCarregarVizinhos);
+})();
+</script>
+<!-- VIDEO-IPHONE-V1 -->
+<script>
+(function(){
+  function preparar(){
+    var v=document.getElementById('dexHeroVideo'); if(!v) return null;
+    v.muted=true; v.defaultMuted=true; v.playsInline=true;
+    v.setAttribute('muted',''); v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','');
+    return v;
+  }
+  function tentarTocar(){ var v=preparar(); if(v && v.paused){ var pr=v.play(); if(pr&&pr.catch) pr.catch(function(){}); } }
+  if(typeof trocarVideoDexHero==='function'){
+    var orig=trocarVideoDexHero;
+    trocarVideoDexHero=function(url,op){ preparar(); orig(url,op); var v=preparar();
+      if(v){ v.addEventListener('loadeddata',tentarTocar,{once:true}); v.addEventListener('canplay',tentarTocar,{once:true}); setTimeout(tentarTocar,800); } };
+  }
+  document.addEventListener('touchstart',tentarTocar,{passive:true});
+  document.addEventListener('click',tentarTocar);
 })();
 </script>
 </body>
