@@ -26945,7 +26945,7 @@ function abrirFlip3D(slotEl, numero, imagemCarta, raridade, corTipo, somenteVisu
     // 4. Dimme as demais cartas, e esconde a carta de origem (a
     // clicada) — quem assume o papel visual dela a partir de
     // agora é a cópia animada dentro do stage
-    document.querySelectorAll(".dex-slot").forEach(function(s) {
+    (slotEl.closest(".destaques-cards-container") || document).querySelectorAll(".dex-slot").forEach(function(s) {
         if (s !== slotEl) {
             s.classList.add("dex-slot-dimmed");
         } else {
@@ -28037,6 +28037,10 @@ document.addEventListener("error", function (e) {
       if(window.innerWidth<=760) dur=Math.min(dur,750);
       return origA(card,x,y,scale,dur,meio,fim);
     };
+  }
+  if(typeof ativarTiltFlipCard==='function'){
+    var origT=ativarTiltFlipCard;
+    ativarTiltFlipCard=function(card){ if(window.innerWidth<=760) return; return origT(card); };
   }
   if(typeof fecharFlip3D==='function'){
     var origF=fecharFlip3D;
