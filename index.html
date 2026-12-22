@@ -27942,5 +27942,20 @@ document.addEventListener("error", function (e) {
 }
 </style>
 
+<!-- MOBILE-CARROSSEL-COLECOES-V1 -->
+<style>
+@media (max-width:760px){
+  .expansao-boxes-area{position:relative;justify-content:center}
+  .expansao-boxes-wrap{flex:none;align-items:center;gap:10px}
+  .expansao-box{flex:none!important;margin:0;width:64px;height:300px;opacity:.55}
+  .expansao-box:nth-child(1),.expansao-box:nth-child(5){display:none}
+  .expansao-box.selecionada{width:238px;height:400px;opacity:1}
+  .expansao-box.selecionada .expansao-box-logo{padding:12%!important;transform:scale(1.15)!important}
+  .expansao-box.selecionada .expansao-box-subtitulo{opacity:1;transform:none;font-size:14px}
+  .expansao-boxes-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:48px;height:48px}
+  .expansao-boxes-nav.prev{left:6px}
+  .expansao-boxes-nav.next{right:6px}
+}
+</style>
 </body>
 </html>
