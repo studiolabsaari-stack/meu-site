@@ -27386,5 +27386,14 @@ document.addEventListener("error", function (e) {
   }
 })();
 </script>
+<!-- FLIP-SEM-BORDA-RARA-V1 -->
+<style>
+@media (max-width:760px){
+  .dex-flip-card .dex-flip-front{animation:none!important;box-shadow:none!important;outline:none!important}
+  .dex-flip-card .dex-flip-front::before,.dex-flip-card .dex-flip-front::after{display:none!important;animation:none!important}
+  body.flip-aberto .carta-fx-border,body.flip-aberto .carta-fx-border::before,body.flip-aberto .carta-fx-border::after{animation:none!important}
+  .dex-flip-card.landed{filter:none!important;transition:none!important}
+}
+</style>
 </body>
 </html>
