@@ -27394,5 +27394,214 @@ document.addEventListener("error", function (e) {
   #dex-destaques-isolado .destaques-cards-container:hover .dex-slot{margin:0 calc(var(--card-w) * -0.20)!important}
 }
 </style>
+<!-- FILTRO-MOBILE-V1 -->
+<style>
+/* extras criados pelo script abaixo: só existem no mobile */
+.fm-fundo,.fm-cabecalho,.fm-acoes,.fm-linha2,.fm-badge{display:none}
+@media (max-width:760px){
+  /* barra: busca | alternador | Filtros */
+  .dex-filtro-topo{padding:8px!important}
+  .dex-filtro-raridades{display:none!important}
+  .dex-filtro-topo-direita{display:flex!important;flex-wrap:nowrap!important;align-items:stretch!important;gap:6px!important;width:100%}
+  .dex-filtro-busca-wrap{order:1!important;flex:1 1 auto!important;min-width:0!important;width:auto!important}
+  .dex-filtro-busca-input{height:52px;font-size:16px!important;border-radius:14px!important}
+  .dex-filtro-visualizacao{order:2!important;display:flex!important;width:auto!important;margin:0!important;padding:5px;gap:4px;border-radius:14px;background:#131a30;border:1px solid #2b3760;box-shadow:none}
+  .dex-filtro-visualizacao-btn{display:flex!important;align-items:center;justify-content:center;width:50px!important;min-width:50px!important;height:42px!important;min-height:42px!important;padding:0!important;border:0;border-radius:10px;background:transparent}
+  #dexVisualizacaoHorizontal{order:1}
+  #dexVisualizacaoVertical{order:2}
+  .dex-filtro-visualizacao-btn.ativa{background:#ffd166!important;border:0!important;box-shadow:none!important}
+  .fm-leque{position:relative;width:38px;height:30px;display:block}
+  .fm-mini{width:15px;height:21px;border:2px solid #fff;box-shadow:0 0 0 1.5px #070a14,0 2px 5px rgba(0,0,0,.55);border-radius:3px;display:block;position:absolute;left:50%;bottom:1px;margin-left:-8px;background:#131a30;transform-origin:50% 100%}
+  .fm-mini:nth-child(1){transform:rotate(-18deg) translateX(-7px)}
+  .fm-mini:nth-child(2){transform:rotate(0deg);z-index:2}
+  .fm-mini:nth-child(3){transform:rotate(18deg) translateX(7px)}
+  .fm-mini-grande{width:20px;height:28px;border:2px solid #fff;box-shadow:0 0 0 1.5px #070a14,0 2px 5px rgba(0,0,0,.55);border-radius:4px;display:block;background:#131a30}
+  .dex-filtro-visualizacao-btn.ativa .fm-mini,.dex-filtro-visualizacao-btn.ativa .fm-mini-grande{border-color:#3a2c00;background:#ffd166;box-shadow:0 0 0 1.5px #3a2c00,0 2px 5px rgba(0,0,0,.45)}
+  .dex-filtro-toggle-wrap{order:3!important;flex-shrink:0}
+  .dex-filtro-toggle-btn{height:52px;padding:0 12px!important;background:#ffd166!important;color:#241b00!important;border:0!important;border-radius:14px!important;font-size:16px!important;font-weight:800;position:relative}
+  .dex-filtro-toggle-icone,.dex-filtro-toggle-seta{display:none!important}
+  .fm-badge{position:absolute;top:-7px;right:-7px;background:#ff5470;color:#fff;font-size:12px;font-weight:800;min-width:22px;height:22px;border-radius:11px;align-items:center;justify-content:center;padding:0 5px}
+  .fm-badge.mostrar{display:flex}
+  /* linha 2: contador + reciclar (ação que já existia na barra) */
+  .fm-linha2{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+  .fm-linha2 .dex-count{margin:0;white-space:nowrap}
+  .fm-linha2 #dexReciclarBtn{font-size:12px;padding:8px 12px;min-height:40px}
+  /* grade: 1 carta grande centrada / 3 por linha */
+  .dex-grid{grid-template-columns:1fr;gap:14px;max-width:320px;margin:0 auto}
+  .dex-grid.dex-grid-horizontal{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px;max-width:none}
+  /* gaveta: o painel de filtros existente, subindo de baixo */
+  .fm-fundo{display:block;position:fixed;inset:0;background:rgba(2,4,10,.62);opacity:0;pointer-events:none;transition:opacity .28s;z-index:9500}
+  .fm-fundo.aberto{opacity:1;pointer-events:auto}
+  .dex-filtro-painel{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:auto!important;max-height:86dvh;overflow-y:auto;z-index:9501;display:flex!important;flex-direction:column;gap:14px;padding:10px 18px calc(18px + env(safe-area-inset-bottom))!important;background:#131a30!important;border:1px solid #2b3760!important;border-bottom:0!important;border-radius:24px 24px 0 0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;scale:none!important;translate:none!important;opacity:1!important;transform:translateY(105%);visibility:hidden;transition:transform .34s cubic-bezier(.32,.9,.35,1),visibility 0s .34s!important}
+  .dex-filtro-painel.aberto{transform:translateY(0);visibility:visible;transition:transform .34s cubic-bezier(.32,.9,.35,1)!important}
+  .fm-cabecalho{display:block}
+  .fm-puxador{width:44px;height:5px;border-radius:3px;background:#3a4670;margin:2px auto 14px}
+  .fm-cabecalho h2{margin:0;font-size:20px;color:#fff}
+  .dex-filtro-painel .dex-filtro-campo{gap:7px}
+  .dex-filtro-painel .dex-filtro-label{color:#aab4d4;font-size:13px;text-transform:none;letter-spacing:0}
+  .dex-filtro-painel .dex-filtro-dropdown-btn{width:100%;min-height:48px;padding:11px 14px;border-radius:12px;background:#0b1020;border:1px solid #2b3760;font-size:15px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .dex-filtro-painel #dexFiltroEvoluir{width:100%;min-height:52px;border-radius:14px;background:#0b1020;border:1px solid #2b3760;font-size:15px;text-align:left;padding:14px}
+  .dex-filtro-painel #dexFiltroEvoluir[aria-pressed="true"]{background:#ADFF2F;color:#0b2600}
+  /* opções aparecendo em sequência ao abrir a gaveta */
+  .dex-filtro-painel.aberto .dex-filtro-campo,.dex-filtro-painel.aberto #dexFiltroEvoluir{animation:fmSobe .34s cubic-bezier(.32,.9,.35,1) backwards}
+  .dex-filtro-painel.aberto .dex-filtro-campo:nth-of-type(1){animation-delay:.05s}
+  .dex-filtro-painel.aberto .dex-filtro-campo:nth-of-type(2){animation-delay:.11s}
+  .dex-filtro-painel.aberto .dex-filtro-campo:nth-of-type(3){animation-delay:.17s}
+  .dex-filtro-painel.aberto #dexFiltroEvoluir{animation-delay:.23s}
+  @keyframes fmSobe{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .fm-acoes{display:flex;gap:10px;margin-top:4px}
+  .fm-acoes .dex-filtro-limpar{flex:1;min-height:54px;border-radius:14px;background:transparent;border:1px solid #2b3760;color:#fff;font-size:16px;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .fm-aplicar{flex:2;border:0;background:#ffd166;color:#241b00;border-radius:14px;font-size:16px;font-weight:800;min-height:54px;cursor:pointer;font-family:inherit}
+}
+@media (max-width:760px) and (prefers-reduced-motion:reduce){
+  .dex-filtro-painel,.fm-fundo{transition:none!important}
+  .dex-filtro-painel.aberto .dex-filtro-campo,.dex-filtro-painel.aberto #dexFiltroEvoluir{animation:none}
+}
+</style>
+<script>
+(function(){
+  var mq = window.matchMedia("(max-width:760px)");
+  var painel = document.getElementById("dexFiltroPainel");
+  var toggleWrap = document.querySelector(".dex-filtro-toggle-wrap");
+  var toggleBtn = document.getElementById("dexFiltroToggleBtn");
+  var topoDireita = document.querySelector(".dex-filtro-topo-direita");
+  var raridades = document.getElementById("dexChipsRapidasArea");
+  var contador = document.getElementById("dexCount");
+  var evoluir = document.getElementById("dexFiltroEvoluir");
+  var reciclar = document.getElementById("dexReciclarBtn");
+  var limpar = document.getElementById("dexFiltroLimpar");
+  var busca = document.getElementById("filtroBusca");
+  var btn1 = document.getElementById("dexVisualizacaoVertical");
+  var btn3 = document.getElementById("dexVisualizacaoHorizontal");
+  if(!painel || !toggleBtn || !topoDireita) return;
+
+  var rotuloToggle = toggleBtn.querySelector("span:not(.dex-filtro-toggle-icone):not(.dex-filtro-toggle-seta)");
+  var original = {
+    btn1: btn1 ? btn1.innerHTML : "",
+    btn3: btn3 ? btn3.innerHTML : "",
+    rotulo: rotuloToggle ? rotuloToggle.textContent : "",
+    placeholder: busca ? busca.placeholder : ""
+  };
+
+  var fundo = document.createElement("div");
+  fundo.className = "fm-fundo";
+  var cabecalho = document.createElement("div");
+  cabecalho.className = "fm-cabecalho";
+  cabecalho.innerHTML = '<div class="fm-puxador"></div><h2>Filtros</h2>';
+  var acoes = document.createElement("div");
+  acoes.className = "fm-acoes";
+  var aplicar = document.createElement("button");
+  aplicar.type = "button";
+  aplicar.className = "fm-aplicar";
+  aplicar.textContent = "Ver cartas";
+  var linha2 = document.createElement("div");
+  linha2.className = "fm-linha2";
+  var badge = document.createElement("span");
+  badge.className = "fm-badge";
+  toggleBtn.appendChild(badge);
+
+  function fecharGaveta(){
+    painel.classList.remove("aberto");
+    toggleBtn.classList.remove("aberto");
+    fundo.classList.remove("aberto");
+    if(typeof fecharDexDropdowns === "function") fecharDexDropdowns();
+  }
+  fundo.addEventListener("click", fecharGaveta);
+  aplicar.addEventListener("click", fecharGaveta);
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && mq.matches) fecharGaveta();
+  });
+  /* a gaveta mora no body no mobile: sem isto, o clique dentro dela
+     contaria como "clique fora da barra" e fecharia o painel */
+  painel.addEventListener("click", function(e){
+    if(mq.matches) e.stopPropagation();
+  });
+  toggleBtn.addEventListener("click", function(){
+    setTimeout(function(){
+      fundo.classList.toggle("aberto", mq.matches && painel.classList.contains("aberto"));
+    }, 0);
+  });
+
+  function atualizarBadgeEAplicar(){
+    var ativos = 0;
+    ["filtroRaridade","filtroTipo","filtroValorGerado"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.value) ativos++;
+    });
+    if(evoluir && evoluir.getAttribute("aria-pressed") === "true") ativos++;
+    badge.textContent = ativos;
+    badge.classList.toggle("mostrar", ativos > 0);
+    var visiveis = contador ? (contador.textContent.split("/")[1] || "").trim() : "";
+    aplicar.textContent = visiveis ? ("Ver " + visiveis + (visiveis === "1" ? " carta" : " cartas")) : "Ver cartas";
+    if(btn1) btn1.setAttribute("aria-pressed", btn1.classList.contains("ativa"));
+    if(btn3) btn3.setAttribute("aria-pressed", btn3.classList.contains("ativa"));
+  }
+  if(typeof montarDex === "function"){
+    var montarOriginal = montarDex;
+    montarDex = function(){
+      var r = montarOriginal.apply(this, arguments);
+      atualizarBadgeEAplicar();
+      return r;
+    };
+  }
+  /* o handler de "change" do jogo capturou o montarDex original,
+     então o badge também escuta os selects/busca diretamente */
+  ["filtroRaridade","filtroTipo","filtroValorGerado"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener("change", function(){ setTimeout(atualizarBadgeEAplicar, 0); });
+  });
+  if(busca) busca.addEventListener("input", function(){
+    setTimeout(atualizarBadgeEAplicar, 220);
+  });
+  if(limpar) limpar.addEventListener("click", function(){
+    if(!mq.matches) return;
+    setTimeout(function(){
+      if(evoluir && evoluir.getAttribute("aria-pressed") === "true"){
+        evoluir.setAttribute("aria-pressed", "false");
+        if(typeof montarDex === "function") montarDex();
+      }
+      atualizarBadgeEAplicar();
+    }, 0);
+  });
+
+  var padraoAplicado = false;
+  function aplicarLayout(){
+    if(mq.matches){
+      document.body.appendChild(fundo);
+      document.body.appendChild(painel);
+      painel.insertBefore(cabecalho, painel.firstChild);
+      if(evoluir && limpar) painel.insertBefore(evoluir, limpar);
+      if(limpar){ acoes.appendChild(limpar); acoes.appendChild(aplicar); painel.appendChild(acoes); }
+      topoDireita.parentNode.insertBefore(linha2, topoDireita.nextSibling);
+      if(contador) linha2.appendChild(contador);
+      if(reciclar) linha2.appendChild(reciclar);
+      if(btn3) btn3.innerHTML = '<span class="fm-leque"><span class="fm-mini"></span><span class="fm-mini"></span><span class="fm-mini"></span></span>';
+      if(btn1) btn1.innerHTML = '<span class="fm-mini-grande"></span>';
+      if(rotuloToggle) rotuloToggle.textContent = "Filtros";
+      if(busca) busca.placeholder = "Buscar...";
+      if(!padraoAplicado){
+        padraoAplicado = true;
+        if(typeof definirVisualizacaoDex === "function") definirVisualizacaoDex("horizontal");
+      }
+    } else {
+      fecharGaveta();
+      if(toggleWrap) toggleWrap.appendChild(painel);
+      if(reciclar) topoDireita.insertBefore(reciclar, topoDireita.querySelector(".dex-filtro-busca-wrap"));
+      if(evoluir && reciclar) topoDireita.insertBefore(evoluir, reciclar);
+      if(contador && raridades) raridades.appendChild(contador);
+      if(limpar) painel.appendChild(limpar);
+      if(btn1) btn1.innerHTML = original.btn1;
+      if(btn3) btn3.innerHTML = original.btn3;
+      if(rotuloToggle) rotuloToggle.textContent = original.rotulo;
+      if(busca) busca.placeholder = original.placeholder;
+    }
+    atualizarBadgeEAplicar();
+  }
+  if(mq.addEventListener) mq.addEventListener("change", aplicarLayout);
+  else if(mq.addListener) mq.addListener(aplicarLayout);
+  aplicarLayout();
+})();
+</script>
+<!-- /FILTRO-MOBILE-V1 -->
 </body>
 </html>
