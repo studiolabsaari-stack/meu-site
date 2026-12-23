@@ -27856,5 +27856,143 @@ document.addEventListener("error", function (e) {
 }
 </style>
 <!-- /PERFIL-MOBILE-V2 -->
+<!-- PERFIL-MOBILE-V3 -->
+<style>
+@media (min-width:761px){
+  #perfil .pfc-col-carrossel{display:contents}
+  #perfil .pfc-col-seta,#perfil .pfc-col-pontos,
+  #perfil .pfc-col-contador,#perfil .col-prog-nome{display:none!important}
+}
+@media (max-width:760px){
+  /* cartao mais alto para caber o carrossel grande */
+  #perfil .pfc-card{height:clamp(408px,114vw,448px)}
+  #perfil .pfc-col-carrossel{position:relative;z-index:3}
+  #perfil .pfc-col-carrossel,#perfil .pfc-col-carrossel *{pointer-events:auto;grid-area:auto}
+  #perfil .pfc-col-contador{
+    display:block;text-align:right;font-size:12px;color:#aab4d4;
+    margin:0 2px 6px;
+  }
+  /* trilho: 2 colecoes grandes por vez, centralizadas */
+  #perfil .holo-colecoes-grid{
+    display:flex!important;gap:10px;
+    overflow-x:auto;overflow-y:hidden;
+    scroll-snap-type:x mandatory;
+    padding:4px 0 8px;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  #perfil .holo-colecoes-grid::-webkit-scrollbar{display:none}
+  #perfil .holo-colecoes-grid .col-prog-card{
+    flex:0 0 calc((100% - 10px)/2);
+    scroll-snap-align:start;
+    background:#161c2e;border:1px solid #232b45;border-radius:16px;
+    padding:12px 6px 10px;gap:7px;
+    display:flex;flex-direction:column;align-items:center;
+    text-align:center;box-sizing:border-box;
+  }
+  /* imagem inteira, sem corte */
+  #perfil .holo-colecoes-grid .col-prog-card img{
+    width:100%;height:118px;object-fit:contain;filter:none;
+  }
+  #perfil .holo-colecoes-grid .col-prog-contagem{
+    font-size:13px;font-weight:700;
+  }
+  #perfil .holo-colecoes-grid .col-prog-barra{
+    width:80%;height:4px;
+  }
+  #perfil .col-prog-nome{
+    font-size:10.5px;color:#aab4d4;line-height:1.25;min-height:26px;
+  }
+  /* setas por cima nas laterais (liberado por Gustavo) */
+  #perfil .pfc-col-seta{
+    position:absolute;top:50%;transform:translateY(-50%);z-index:2;
+    width:44px;height:44px;border-radius:50%;
+    border:1px solid #2b3760;background:rgba(19,26,48,.92);
+    color:#fff;font-size:26px;line-height:1;cursor:pointer;
+    display:grid;place-items:center;padding:0;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #perfil .pfc-col-seta:active{background:#ffd166;color:#241b00}
+  #perfil .pfc-col-seta:disabled{opacity:.3}
+  #perfil .pfc-col-seta.ant{left:-4px}
+  #perfil .pfc-col-seta.prox{right:-4px}
+  #perfil .pfc-col-pontos{
+    display:flex;gap:7px;justify-content:center;margin-top:8px;
+  }
+  #perfil .pfc-col-pontos i{
+    width:8px;height:8px;border-radius:99px;background:#2b3760;
+    transition:all .25s;
+  }
+  #perfil .pfc-col-pontos i.on{width:22px;background:#ffd166}
+}
+@media (max-width:360px){
+  #perfil .pfc-card{height:clamp(392px,118vw,428px)}
+  #perfil .holo-colecoes-grid .col-prog-card img{height:104px}
+}
+</style>
+<script>
+(function(){
+  var grade=document.getElementById('holoColecoes');
+  if(!grade||grade.closest('.pfc-col-carrossel'))return;
+  var wrap=document.createElement('div');
+  wrap.className='pfc-col-carrossel';
+  grade.parentNode.insertBefore(wrap,grade);
+  var contador=document.createElement('span');
+  contador.className='pfc-col-contador';
+  var ant=document.createElement('button');
+  ant.type='button';ant.className='pfc-col-seta ant';
+  ant.textContent='\u2039';ant.setAttribute('aria-label','Coleções anteriores');
+  var prox=document.createElement('button');
+  prox.type='button';prox.className='pfc-col-seta prox';
+  prox.textContent='\u203a';prox.setAttribute('aria-label','Próximas coleções');
+  var pontos=document.createElement('div');
+  pontos.className='pfc-col-pontos';
+  wrap.appendChild(contador);
+  wrap.appendChild(ant);
+  wrap.appendChild(grade);
+  wrap.appendChild(prox);
+  wrap.appendChild(pontos);
+  var POR_PAGINA=2;
+  function nomes(){
+    grade.querySelectorAll('.col-prog-card').forEach(function(card){
+      if(card.querySelector('.col-prog-nome'))return;
+      var img=card.querySelector('img');
+      var nome=document.createElement('span');
+      nome.className='col-prog-nome';
+      nome.textContent=img?(img.alt||''):'';
+      card.appendChild(nome);
+    });
+  }
+  function atualizar(){
+    var total=grade.children.length;
+    var paginas=Math.max(1,Math.ceil(total/POR_PAGINA));
+    var maximo=Math.max(0,grade.scrollWidth-grade.clientWidth);
+    var pagina=maximo>0
+      ?Math.min(paginas-1,Math.round(grade.scrollLeft/maximo*(paginas-1)))
+      :0;
+    if(pontos.children.length!==paginas){
+      pontos.innerHTML='';
+      for(var i=0;i<paginas;i++)pontos.appendChild(document.createElement('i'));
+    }
+    for(var j=0;j<pontos.children.length;j++)
+      pontos.children[j].classList.toggle('on',j===pagina);
+    var ini=total?pagina*POR_PAGINA+1:0;
+    var fim=Math.min(total,ini+POR_PAGINA-1);
+    contador.textContent=total?(ini+'\u2013'+fim+' de '+total):'';
+    ant.disabled=grade.scrollLeft<=2;
+    prox.disabled=grade.scrollLeft>=maximo-2;
+  }
+  function passar(direcao){
+    grade.scrollBy({left:direcao*grade.clientWidth,behavior:'smooth'});
+  }
+  ant.addEventListener('click',function(){passar(-1);});
+  prox.addEventListener('click',function(){passar(1);});
+  grade.addEventListener('scroll',atualizar,{passive:true});
+  window.addEventListener('resize',atualizar);
+  new MutationObserver(function(){nomes();atualizar();})
+    .observe(grade,{childList:true});
+  nomes();atualizar();
+})();
+</script>
+<!-- /PERFIL-MOBILE-V3 -->
 </body>
 </html>
