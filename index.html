@@ -27994,5 +27994,144 @@ document.addEventListener("error", function (e) {
 })();
 </script>
 <!-- /PERFIL-MOBILE-V3 -->
+<!-- AMIGOS-MOBILE-V1 -->
+<style>
+@media (min-width:761px){
+  #perfil .amigos-vazio-icone,#perfil .amigos-vazio-curto,
+  #perfil .amigos-btn-buscar{display:none!important}
+}
+@media (max-width:760px){
+  /* painel limpo escuro, combinando com o cartao de perfil */
+  #perfil .amigos-wrap{
+    background-image:none!important;background-color:#10141f!important;
+    border:1px solid #232b45!important;border-radius:22px!important;
+    padding:18px 16px!important;gap:0!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.45);
+  }
+  #perfil .amigos-titulo{
+    color:#fff!important;font-size:21px!important;
+    font-weight:800;letter-spacing:0;margin:0 0 14px!important;
+  }
+  #perfil #amigosConteudoLogado{gap:0!important}
+  /* abas em pilulas, rolando de lado se precisar */
+  #perfil .amigos-wrap .auth-tabs{
+    display:flex!important;grid-template-columns:none!important;
+    gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    background:transparent!important;border:0!important;
+    backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+    padding:2px 0 4px!important;margin-bottom:6px!important;
+  }
+  #perfil .amigos-wrap .auth-tabs::-webkit-scrollbar{display:none}
+  #perfil .amigos-wrap .auth-tab{
+    flex:none;min-height:44px;display:flex;align-items:center;
+    justify-content:center;padding:10px 14px!important;
+    border:1px solid #2b3760;border-radius:999px!important;
+    background:#0b1020;color:#c9d2ee;
+    font-size:13px!important;font-weight:800;letter-spacing:0;
+    line-height:1.15;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #perfil .amigos-wrap .auth-tab.active{
+    background:#ffd166!important;color:#241b00!important;
+    border-color:#ffd166;
+  }
+  /* estado vazio compacto: icone pequeno, sem o gato gigante */
+  #perfil .amigos-wrap .placeholder.amigos-vazio,
+  #perfil #amigosDeslogado{
+    color:#aab4d4!important;font-size:15px!important;font-weight:400;
+    line-height:1.5;text-align:center;
+    padding:26px 10px 8px!important;gap:0!important;
+  }
+  #perfil .amigos-wrap .placeholder-img{display:none!important}
+  #perfil .amigos-vazio-original{display:none!important}
+  #perfil .amigos-vazio-icone{
+    display:block;font-size:44px;line-height:1.2;margin-bottom:8px;
+  }
+  #perfil .amigos-vazio-curto{display:block}
+  #perfil .amigos-btn-buscar{
+    display:block;width:100%;margin-top:16px;border:0;
+    background:#ffd166;color:#241b00;font-weight:800;font-size:16px;
+    border-radius:14px;min-height:52px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #perfil .amigos-btn-buscar:active{filter:brightness(.94)}
+  /* busca e lista no mesmo visual limpo */
+  #perfil .amigos-add{gap:8px}
+  #perfil .amigos-input{
+    background:#0b1020!important;border:1px solid #2b3760!important;
+    border-radius:14px!important;height:52px;padding:0 14px!important;
+    font-size:16px!important;color:#fff;
+  }
+  #perfil .amigos-input::placeholder{color:#8d99c2}
+  #perfil .amigos-add-btn{
+    background:#ffd166!important;color:#241b00!important;
+    border-radius:14px!important;min-height:52px;padding:0 16px!important;
+    font-size:14px;
+  }
+  #perfil .amigos-lista{overflow:visible;flex:none}
+  #perfil .amigo-item{
+    background:#161c2e!important;border:1px solid #232b45!important;
+    border-radius:16px!important;padding:12px!important;
+  }
+  #perfil .amigo-avatar{width:52px;height:52px;font-size:20px}
+  #perfil .amigo-btn{min-height:44px;border-radius:11px;padding:0 14px}
+}
+</style>
+<script>
+(function(){
+  var vazios={
+    amigosVazioMeus:{
+      icone:"\uD83D\uDC65",
+      texto:"Nenhum amigo ainda.<br>Encontre jogadores para trocar cartas.",
+      botao:true},
+    amigosVazioRecebidos:{
+      icone:"\uD83D\uDCE9",texto:"Nenhum pedido de amizade recebido."},
+    amigosVazioEnviados:{
+      icone:"\uD83D\uDCE4",texto:"Nenhum pedido de amizade enviado."},
+    amigosVazioBuscar:{
+      icone:"\uD83D\uDD0E",
+      texto:"Digite ao menos 2 caracteres para buscar jogadores."},
+    amigosDeslogado:{
+      icone:"\uD83D\uDC65",
+      texto:"Entre com sua conta para adicionar e ver seus amigos."}
+  };
+  Object.keys(vazios).forEach(function(id){
+    var caixa=document.getElementById(id);
+    if(!caixa||caixa.querySelector(".amigos-vazio-icone"))return;
+    /* guarda o texto original num span (desktop mostra ele) */
+    Array.prototype.slice.call(caixa.childNodes).forEach(function(no){
+      if(no.nodeType===3&&no.textContent.trim()){
+        var original=document.createElement("span");
+        original.className="amigos-vazio-original";
+        original.textContent=no.textContent.trim();
+        caixa.replaceChild(original,no);
+      }
+    });
+    var icone=document.createElement("span");
+    icone.className="amigos-vazio-icone";
+    icone.setAttribute("aria-hidden","true");
+    icone.textContent=vazios[id].icone;
+    caixa.insertBefore(icone,caixa.firstChild);
+    var curto=document.createElement("span");
+    curto.className="amigos-vazio-curto";
+    curto.innerHTML=vazios[id].texto;
+    caixa.appendChild(curto);
+    if(vazios[id].botao){
+      var botao=document.createElement("button");
+      botao.type="button";
+      botao.className="amigos-btn-buscar";
+      botao.textContent="Buscar amigos";
+      botao.addEventListener("click",function(){
+        var aba=document.getElementById("amigosTabBuscar");
+        if(aba)aba.click();
+        var input=document.getElementById("amigosBuscaInput");
+        if(input)setTimeout(function(){input.focus();},60);
+      });
+      caixa.appendChild(botao);
+    }
+  });
+})();
+</script>
+<!-- /AMIGOS-MOBILE-V1 -->
 </body>
 </html>
