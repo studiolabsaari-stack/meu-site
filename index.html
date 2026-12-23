@@ -27603,5 +27603,77 @@ document.addEventListener("error", function (e) {
 })();
 </script>
 <!-- /FILTRO-MOBILE-V1 -->
+<!-- BLOQUEADAS-SIMPLES-V1 -->
+<style>
+/* Carta bloqueada simples, sem muito efeito: some o glitter
+   arco-íris (hover/toque) e o brilho por raridade; fica borda
+   tracejada na cor do tipo, fundo escuro tingido, círculo central
+   com ícone do tipo apagado, raridade no topo e número embaixo. */
+.dex-slot.locked{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--tipo-color,#888) 30%,#05070d),
+    color-mix(in srgb,var(--tipo-color,#888) 14%,#05070d) 55%,
+    color-mix(in srgb,var(--tipo-color,#888) 22%,#05070d))!important;
+  border:1.5px dashed color-mix(in srgb,var(--tipo-color,#fff) 65%,transparent)!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  color:#c9cedb;
+}
+.dex-slot.locked::before,.dex-slot.locked::after,
+#dexGrid:hover>.dex-slot.locked::before,
+#dexGrid:hover>.dex-slot.locked::after{
+  display:none!important;opacity:0!important;content:none!important;
+}
+.dex-slot.locked .dex-raridade-rotulo{
+  position:absolute;top:7px;left:9px;z-index:3;
+  font-size:9px;font-weight:800;letter-spacing:.6px;
+  text-transform:uppercase;color:#d5d9e6;opacity:.85;
+  pointer-events:none;
+}
+.dex-slot.locked .dex-icon{
+  width:58%;aspect-ratio:1;border-radius:50%;
+  background:rgba(0,0,0,.55);
+  display:grid;place-items:center;
+  font-size:clamp(22px,7vw,38px);line-height:1;
+  opacity:.35;filter:grayscale(1);
+}
+.dex-slot.locked .dex-num{
+  position:absolute!important;bottom:7px;right:9px;z-index:3;
+  font-size:12px;font-weight:700;color:#c9cedb;opacity:.8;
+}
+</style>
+<script>
+(function(){
+  var ICONES={"Normal":"⭐","Fogo":"🔥","Água":"💧","Raios":"⚡",
+    "Grama":"🍃","Psíquico":"🔮","Lutador":"👊","Escuridão":"🌙",
+    "Metal":"⚙️","Treinador":"🎒","Dragão":"🐉","Energia":"✨"};
+  var ROTULOS={"ilustração rara":"ilust. rara",
+    "ilustração rara especial":"ilust. especial",
+    "rara mega ataque":"mega ataque","mega hiper rara":"mega"};
+  function arrumar(slot){
+    var icone=slot.querySelector(".dex-icon");
+    if(icone && !icone.classList.contains("com-arte"))
+      icone.textContent=ICONES[slot.dataset.tipo]||"★";
+    if(!slot.querySelector(".dex-raridade-rotulo")){
+      var r=document.createElement("span");
+      r.className="dex-raridade-rotulo";
+      var nome=slot.dataset.raridade||"";
+      r.textContent=ROTULOS[nome]||nome;
+      slot.appendChild(r);
+    }
+  }
+  function varrer(raiz){
+    (raiz||document).querySelectorAll(".dex-slot.locked").forEach(arrumar);
+  }
+  var grade=document.getElementById("dexGrid");
+  if(grade){
+    varrer(grade);
+    new MutationObserver(function(){varrer(grade);})
+      .observe(grade,{childList:true});
+  }
+})();
+</script>
+<!-- /BLOQUEADAS-SIMPLES-V1 -->
 </body>
 </html>
