@@ -27740,5 +27740,95 @@ document.addEventListener("error", function (e) {
 }
 </style>
 <!-- /TOPBAR-MOBILE-V2 -->
+<!-- PERFIL-MOBILE-V1 -->
+<style>
+@media (max-width:760px){
+  /* página rola na vertical; cartão e Amigos empilhados */
+  #perfil{
+    flex-direction:column;align-items:stretch;justify-content:flex-start;
+    gap:16px;padding:16px 14px 96px;
+    height:calc(100dvh - 60px);
+    overflow-y:auto;overflow-x:hidden;
+    box-sizing:border-box;
+  }
+  #perfil .pfc-wrap{width:100%;flex:none}
+  /* cartão cabe na largura: sem aspect-ratio deitado estourando */
+  #perfil .pfc-card{
+    width:100%;height:clamp(258px,74vw,288px);
+    aspect-ratio:auto;border-radius:24px;
+  }
+  #perfil .holo-btn-editar{top:12px;right:12px;width:38px;height:38px}
+  /* topo: avatar à esquerda */
+  #perfil .pfc-avatar-content{
+    padding:18px;align-content:start;justify-items:start;
+  }
+  #perfil .pfc-avatar-content .cj-avatar{
+    width:84px;height:84px;font-size:42px;border-width:3px;
+  }
+  /* selo NV ao lado do avatar, acima do nick */
+  #perfil .pfc-avatar-content .cj-nivel-pill{
+    bottom:auto;top:0;right:auto;left:calc(100% + 14px);
+    font-size:12px;padding:4px 11px;
+  }
+  /* XP embaixo do topo, largura toda, legível */
+  #perfil .pfc-avatar-content .cj-xp-mini{
+    position:absolute;left:0;right:18px;top:99px;
+    margin:0;width:auto;
+  }
+  #perfil .pfc-avatar-content .cj-xp-label{font-size:13px}
+  #perfil .pfc-avatar-content .cj-xp-barra{height:9px}
+  /* nick/@ ao lado do avatar, inteiros */
+  #perfil .pfc-detalhes-holo{
+    padding:162px 18px 16px;gap:0;
+  }
+  #perfil .pfc-detalhes-holo .cj-id-bloco{
+    position:absolute;top:50px;left:116px;right:56px;margin:0;
+  }
+  #perfil .pfc-detalhes-holo .cj-nome{
+    font-size:clamp(16px,5.2vw,20px);line-height:1.15;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    overflow-wrap:anywhere;
+  }
+  #perfil .pfc-detalhes-holo .cj-arroba{
+    font-size:13px;white-space:normal;overflow:visible;
+    text-overflow:clip;overflow-wrap:anywhere;
+  }
+  /* coleções dentro do cartão: 5 em fileira */
+  #perfil .holo-colecoes-grid{
+    display:grid!important;
+    grid-template-columns:repeat(5,1fr);gap:7px;
+  }
+  #perfil .holo-colecoes-grid .col-prog-card{
+    padding:7px 2px 6px;grid-area:auto;border-radius:12px;
+  }
+  #perfil .holo-colecoes-grid .col-prog-card *{grid-area:auto}
+  #perfil .pfc-avatar-content .cj-xp-mini{text-align:left}
+  #perfil .pfc-avatar-content .cj-avatar{border-radius:999px}
+  #perfil .holo-colecoes-grid .col-prog-card img{width:34px;height:34px}
+  #perfil .holo-colecoes-grid .col-prog-contagem{font-size:10px}
+  /* Amigos embaixo, sem o empurrão de 1200px */
+  #perfil .amigos-wrap{
+    margin:0;width:100%;height:auto;max-height:none;flex:none;
+    padding:18px 16px;box-sizing:border-box;
+  }
+  #perfil .amigos-titulo{font-size:17px}
+  #perfil .auth-tabs{
+    display:grid;grid-template-columns:repeat(4,1fr);
+    gap:6px;margin-bottom:14px;
+  }
+  #perfil .auth-tab{
+    min-height:44px;display:flex;align-items:center;justify-content:center;
+    padding:8px 2px;font-size:10.5px;line-height:1.15;
+  }
+}
+@media (max-width:360px){
+  #perfil .pfc-avatar-content .cj-avatar{width:72px;height:72px;font-size:36px}
+  #perfil .pfc-detalhes-holo .cj-id-bloco{left:104px;top:46px}
+  #perfil .pfc-avatar-content .cj-xp-mini{top:85px}
+  #perfil .pfc-detalhes-holo{padding-top:146px}
+  #perfil .holo-colecoes-grid .col-prog-card img{width:30px;height:30px}
+}
+</style>
+<!-- /PERFIL-MOBILE-V1 -->
 </body>
 </html>
