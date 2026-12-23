@@ -27830,5 +27830,31 @@ document.addEventListener("error", function (e) {
 }
 </style>
 <!-- /PERFIL-MOBILE-V1 -->
+<!-- PERFIL-MOBILE-V2 -->
+<style>
+@media (max-width:760px){
+  /* sem efeito colorido/brilho no cartao: fundo limpo e escuro */
+  #perfil .pfc-wrap::before{display:none!important}
+  #perfil .pfc-shine,#perfil .pfc-glare{display:none!important;animation:none!important}
+  #perfil .pfc-card{
+    background-image:none!important;background-color:#10141f!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.45)!important;
+    height:clamp(302px,85vw,342px);
+  }
+  #perfil .pfc-card:hover,#perfil .pfc-card.active{transform:none!important}
+  #perfil .pfc-inside{background-image:none!important;background-color:#10141f!important}
+  #perfil .pfc-card::after{box-shadow:none!important}
+  /* imagens das colecoes bem maiores e visiveis */
+  #perfil .holo-colecoes-grid{gap:6px}
+  #perfil .holo-colecoes-grid .col-prog-card{padding:8px 2px 7px;gap:5px}
+  #perfil .holo-colecoes-grid .col-prog-card img{width:54px;height:54px;filter:none}
+  #perfil .holo-colecoes-grid .col-prog-contagem{font-size:11px}
+  #perfil .holo-colecoes-grid .col-prog-barra{height:4px}
+}
+@media (max-width:360px){
+  #perfil .holo-colecoes-grid .col-prog-card img{width:46px;height:46px}
+}
+</style>
+<!-- /PERFIL-MOBILE-V2 -->
 </body>
 </html>
