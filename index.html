@@ -2546,6 +2546,32 @@ body.sem-fundo-dinamico .bg-image {
     opacity: 1;
 }
 
+/* FUNDO-30ANOS-V1: colecao sem MP4 oficial (30 Anos) usa o poster
+   oficial como fundo, no mesmo bloco fixo e com o mesmo veu
+   ::after do video — fade-in igual, conteudo por cima igual. */
+.dex-hero-poster {
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: center;
+
+    display: block;
+
+    opacity: 0;
+
+    transition: opacity 0.6s ease;
+}
+
+.dex-hero-poster.pronto {
+    opacity: 1;
+}
+
+.dex-hero-poster[hidden],
+.dex-hero-video video[hidden] {
+    display: none;
+}
+
 /* Todo o conteúdo da DEX fica acima do vídeo. */
 .dex-wrap > *:not(.dex-hero-video) {
     position: relative;
@@ -12342,6 +12368,14 @@ button:focus-visible,
             <!-- vídeo hero: pertence SÓ à Fase 1 (absoluto nela) —
                  ao rolar p/ Destaques/Coleção ele sai de cena junto -->
             <div class="dex-hero-video" aria-hidden="true">
+                <!-- FUNDO-30ANOS-V1: poster oficial p/ colecao sem
+                     video (30 Anos); escondido nas com video -->
+                <img
+                    id="dexHeroPoster"
+                    class="dex-hero-poster"
+                    alt=""
+                    hidden
+                >
                 <!-- AUDITORIA-LEVA2-V1: sem src aqui; com src os
                      <source media> eram ignorados e o celular
                      baixava o large. Agora vale o small <=600px. -->
@@ -14257,13 +14291,15 @@ const EXPANSOES = [
         videoSmall: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/me02/header/pt-br/me02-small.mp4"
     },
     {
-        // CELEBRACAO-30-ANOS-V1: logo oficial PT-BR; sem video por ora
-        // (bloco de video fica oculto, codigo ja trata) — pendente conferir
+        // CELEBRACAO-30-ANOS-V1: logo oficial PT-BR. Sem MP4
+        // oficial exposto: FUNDO-30ANOS-V1 usa o poster oficial
+        // como fundo fixo da DEX, igual ao video das outras.
         id: "celebracao-30-anos",
         nome: "Celebração de 30 Anos",
         logo: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/thirty/logo/ptbr/logo-no-video.png",
         min: 792,
-        max: 979
+        max: 979,
+        fundoImagem: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/thirty/expansion_video/30th_fallback.png"
     }
 ];
 
@@ -14273,6 +14309,7 @@ if (DEX_EM_DISCORD) {
         exp.logo = DEX_URL_FINAL(exp.logo);
         exp.videoLarge = DEX_URL_FINAL(exp.videoLarge);
         exp.videoSmall = DEX_URL_FINAL(exp.videoSmall);
+        if (exp.fundoImagem) exp.fundoImagem = DEX_URL_FINAL(exp.fundoImagem);
     });
 }
 
@@ -17429,6 +17466,7 @@ function trocarVideoDexHero(videoDesejado, opcoes) {
 function atualizarVideoExpansao(index) {
     const heroVideoEl  = document.getElementById("dexHeroVideo");
     const heroWrapEl   = heroVideoEl ? heroVideoEl.closest(".dex-hero-video") : null;
+    const heroPosterEl = document.getElementById("dexHeroPoster");
 
     if (!heroVideoEl) return;
 
@@ -17437,6 +17475,13 @@ function atualizarVideoExpansao(index) {
     if (expansao && expansao.videoLarge) {
         // expansão com vídeo: exibe o bloco e carrega o src correto
         if (heroWrapEl) heroWrapEl.style.display = "";
+        // FUNDO-30ANOS-V1: poster some, vídeo volta a ser o fundo
+        if (heroPosterEl) {
+            heroPosterEl.hidden = true;
+            heroPosterEl.classList.remove("pronto");
+            heroPosterEl.dataset.posterAtual = "";
+        }
+        heroVideoEl.hidden = false;
 
         const isSmall  = window.matchMedia("(max-width: 600px)").matches;
         const videoDesejado = (isSmall && expansao.videoSmall)
@@ -17444,14 +17489,67 @@ function atualizarVideoExpansao(index) {
             : expansao.videoLarge;
 
         trocarVideoDexHero(videoDesejado, {});
+    } else if (expansao && expansao.fundoImagem) {
+        // FUNDO-30ANOS-V1: sem MP4 oficial, o poster oficial é o
+        // fundo — mesmo bloco fixo do vídeo (some fora da DEX pelo
+        // sync do VIDEO-FUNDO-FIXO-V1), mesmo véu, conteúdo acima
+        if (heroWrapEl) heroWrapEl.style.display = "";
+        heroVideoEl.pause();
+        heroVideoEl.classList.remove("pronto");
+        heroVideoEl.dataset.videoAtual = "";
+        heroVideoEl.hidden = true;
+
+        if (heroPosterEl) {
+            heroPosterEl.hidden = false;
+            if (heroPosterEl.dataset.posterAtual !== expansao.fundoImagem ||
+                heroPosterEl.classList.contains("img-quebrada")) {
+                heroPosterEl.dataset.posterAtual = expansao.fundoImagem;
+                heroPosterEl.dataset.posterTentativas = "0";
+                heroPosterEl.classList.remove("pronto", "img-quebrada");
+                heroPosterEl.src = expansao.fundoImagem;
+            } else if (heroPosterEl.complete && heroPosterEl.naturalWidth > 0) {
+                heroPosterEl.classList.add("pronto");
+            }
+        }
     } else {
-        // expansão sem vídeo: oculta o bloco inteiro
+        // expansão sem vídeo nem poster: oculta o bloco inteiro
         if (heroWrapEl) heroWrapEl.style.display = "none";
         heroVideoEl.pause();
         heroVideoEl.classList.remove("pronto");
         heroVideoEl.dataset.videoAtual = "";
+        if (heroPosterEl) {
+            heroPosterEl.hidden = true;
+            heroPosterEl.classList.remove("pronto");
+            heroPosterEl.dataset.posterAtual = "";
+        }
     }
 }
+
+// FUNDO-30ANOS-V1: poster carregou = fade-in igual ao vídeo;
+// falhou = tenta de novo com espera (img-quebrada pra sempre
+// deixaria a DEX dos 30 Anos sem fundo de novo)
+(function() {
+    const poster = document.getElementById("dexHeroPoster");
+    if (!poster) return;
+    poster.addEventListener("load", function() {
+        poster.classList.remove("img-quebrada");
+        poster.dataset.posterTentativas = "0";
+        if (!poster.hidden) poster.classList.add("pronto");
+    });
+    poster.addEventListener("error", function() {
+        const base = poster.dataset.posterAtual;
+        if (!base || poster.hidden) return;
+        const tentativas = parseInt(poster.dataset.posterTentativas || "0", 10) || 0;
+        if (tentativas >= 5) return;
+        poster.dataset.posterTentativas = String(tentativas + 1);
+        setTimeout(function() {
+            if (poster.hidden || poster.dataset.posterAtual !== base) return;
+            poster.classList.remove("img-quebrada");
+            poster.src = base + (base.indexOf("?") >= 0 ? "&" : "?") +
+                "dexRetry=" + (tentativas + 1);
+        }, 800 + tentativas * 1000);
+    });
+})();
 
 /* =====================================================
    VÍDEO DE FUNDO DOS BOOSTERS
@@ -27849,9 +27947,12 @@ document.addEventListener("load", function (e) {
     try{
       var exp = EXPANSOES[((i % EXPANSOES.length) + EXPANSOES.length) % EXPANSOES.length];
       var url = urlVideo(exp);
+      /* FUNDO-30ANOS-V1: vizinha sem video pre-carrega o poster */
+      var ehPoster = !url && exp.fundoImagem;
+      if(ehPoster) url = exp.fundoImagem;
       if(!url || pool[url]) return;
       var l = document.createElement("link");
-      l.rel = "preload"; l.as = "video"; l.href = url;
+      l.rel = "preload"; l.as = ehPoster ? "image" : "video"; l.href = url;
       document.head.appendChild(l);
       pool[url] = l;
     }catch(e){}
@@ -27915,7 +28016,11 @@ body.autenticando .dex-hero-video{display:none!important}
     v.style.display=naDex?'block':'none';
     var vid=v.querySelector('video');
     if(vid){
-      if(naDex){ if(vid.paused&&vid.readyState>0){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});} }
+      /* FUNDO-30ANOS-V1: com poster no lugar, o video fica hidden
+         e sem videoAtual — nao retomar o video da colecao anterior
+         tocando escondido atras do poster */
+      var temVideo=!vid.hidden&&!!vid.dataset.videoAtual;
+      if(naDex&&temVideo){ if(vid.paused&&vid.readyState>0){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});} }
       else if(!vid.paused) vid.pause();
     }
   }
