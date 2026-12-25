@@ -28777,5 +28777,64 @@ document.addEventListener("error", function (e) {
 }
 </style>
 <!-- /MOEDAS-MOBILE-V1 -->
+<!-- TOPBAR-MOEDAS-V3 -->
+<style>
+@media (max-width:760px){
+  .navbar{gap:6px}
+  .nav-left{gap:6px}
+  .topbar-logo-img{
+    width:80px;max-width:80px;height:45px!important;
+  }
+  .coins{
+    width:128px;flex:0 0 128px;box-sizing:border-box;
+    height:36px;padding:0 9px!important;gap:5px;margin:0 4px;
+    justify-content:center;overflow:hidden;
+    clip-path:none;border-radius:7px;
+    transform:skewX(-11deg);
+  }
+  .coins-icon{width:18px;height:18px;transform:skewX(11deg)}
+  #coinsValor{
+    flex:1;min-width:0;display:block;text-align:center;
+    overflow:hidden;white-space:nowrap;
+    transform:skewX(11deg);
+  }
+}
+@media (max-width:430px){
+  .topbar-logo-img{width:80px;max-width:80px;height:45px!important}
+  .coins{width:128px;flex-basis:128px}
+}
+@media (max-width:380px){
+  .navbar{gap:5px}
+  .nav-left,.nav-right{gap:5px}
+  .topbar-logo-img{width:68px;max-width:68px;height:38px!important}
+  .coins{width:120px;flex-basis:120px;padding:0 8px!important}
+  .coins-icon{width:17px;height:17px}
+}
+@media (max-width:340px){
+  .topbar-logo-img{width:56px;max-width:56px;height:32px!important}
+  .coins{width:112px;flex-basis:112px;height:34px;padding:0 7px!important}
+  .coins-icon{width:15px;height:15px}
+}
+</style>
+<script>
+(function(){
+  var valor=document.getElementById("coinsValor");
+  if(!valor) return;
+  function ajustar(){
+    if(window.innerWidth>760){valor.style.fontSize="";return;}
+    var tam=13.5;
+    valor.style.fontSize=tam+"px";
+    while(valor.scrollWidth>valor.clientWidth+1 && tam>9){
+      tam-=0.5;
+      valor.style.fontSize=tam+"px";
+    }
+  }
+  new MutationObserver(ajustar)
+    .observe(valor,{childList:true,characterData:true,subtree:true});
+  window.addEventListener("resize",ajustar);
+  ajustar();
+})();
+</script>
+<!-- /TOPBAR-MOEDAS-V3 -->
 </body>
 </html>
