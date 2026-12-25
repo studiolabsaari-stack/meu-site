@@ -3645,6 +3645,55 @@ body.sem-fundo-dinamico .bg-image {
     transform: scale(1.25);
 }
 
+/* CARROSSEL-COLECOES-DINAMICO-V1: logo oficial dos 30 Anos com
+   respiro (sem estourar/cortar na caixa selecionada) */
+.expansao-box[data-expansao-id="celebracao-30-anos"] .expansao-box-logo {
+    padding: 28%;
+}
+
+.expansao-box[data-expansao-id="celebracao-30-anos"].selecionada .expansao-box-logo {
+    padding: 12%;
+    transform: scale(1.1);
+}
+
+/* pontinhos de posicao do seletor de colecoes: um por colecao
+   em EXPANSOES, clicaveis, no mesmo estilo dos do booster */
+.expansao-dots {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: -34px;
+    margin-bottom: 34px;
+    position: relative;
+    z-index: 5;
+}
+
+.expansao-dots button {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.expansao-dots button::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.35);
+    transition: transform 0.3s ease, background 0.3s ease;
+}
+
+.expansao-dots button.ativo::before {
+    background: #ADFF2F;
+    transform: scale(1.45);
+}
+
 .expansao-box-numero {
 
     position: absolute;
@@ -12343,6 +12392,8 @@ button:focus-visible,
 
             </div>
 
+            <div class="expansao-dots" id="expansaoDots" aria-label="Coleções"></div>
+
             <button type="button" class="dex-scroll-dica" aria-label="Ir para a próxima seção">
                 <img
                     class="dex-scroll-dica-img"
@@ -13472,7 +13523,7 @@ const cards = [];
    dela de um grupo pra outro logo abaixo.
 ===================================================== */
 
-const DEX_TOTAL = 791;
+const DEX_TOTAL = 979; // CELEBRACAO-30-ANOS-V1
 
 const GRUPOS_CARTAS = [
 
@@ -13583,6 +13634,62 @@ const GRUPOS_CARTAS = [
     { raridade: "mega-hiper-rara", tipo: "Lutador", numeros: [366] },
     { raridade: "mega-hiper-rara", tipo: "Água", numeros: [242] },
 
+    // -------- Celebracao de 30 Anos (792-979) --------
+    { raridade: "comum", tipo: "Grama", numeros: [792,793,794,795,796,797,798,799] },
+    { raridade: "comum", tipo: "Fogo", numeros: [800,801,802,804] },
+    { raridade: "comum", tipo: "Água", numeros: [807,808,809,813] },
+    { raridade: "comum", tipo: "Raios", numeros: [846,848,849,850,851,852] },
+    { raridade: "comum", tipo: "Psíquico", numeros: [858,859,860,863,864,865,866,868,869,870,872] },
+    { raridade: "comum", tipo: "Lutador", numeros: [874,875,876] },
+    { raridade: "comum", tipo: "Escuridão", numeros: [878,879,880,882,884,885,886,887,888,889,890] },
+    { raridade: "comum", tipo: "Metal", numeros: [892,895,899] },
+    { raridade: "comum", tipo: "Dragão", numeros: [901,902,903] },
+    { raridade: "comum", tipo: "Normal", numeros: [904,905,906,907,908,909,910,911,913,914,915,916] },
+    { raridade: "comum", tipo: "Treinador", numeros: [917,918,919] },
+    { raridade: "rara", tipo: "Fogo", numeros: [803,805] },
+    { raridade: "rara", tipo: "Água", numeros: [810,811] },
+    { raridade: "rara", tipo: "Raios", numeros: [814,815,816,817,818,819,820,821,822,823,824,825,826,827,828,829,830,831,832,833,834,835,836,837,838,839,840,841,842,843,847,853] },
+    { raridade: "rara", tipo: "Psíquico", numeros: [854,856,867,871] },
+    { raridade: "rara", tipo: "Lutador", numeros: [873,877] },
+    { raridade: "rara", tipo: "Escuridão", numeros: [891] },
+    { raridade: "rara", tipo: "Metal", numeros: [894,896,897,898] },
+    { raridade: "rara", tipo: "Normal", numeros: [912] },
+    { raridade: "rara-dupla", tipo: "Fogo", numeros: [806] },
+    { raridade: "rara-dupla", tipo: "Água", numeros: [812] },
+    { raridade: "rara-dupla", tipo: "Raios", numeros: [844,845] },
+    { raridade: "rara-dupla", tipo: "Psíquico", numeros: [855,857,861,862] },
+    { raridade: "rara-dupla", tipo: "Escuridão", numeros: [881,883] },
+    { raridade: "rara-dupla", tipo: "Metal", numeros: [893] },
+    { raridade: "rara-dupla", tipo: "Dragão", numeros: [900] },
+    { raridade: "ilustracao-rara", tipo: "Grama", numeros: [920] },
+    { raridade: "ilustracao-rara", tipo: "Fogo", numeros: [921] },
+    { raridade: "ilustracao-rara", tipo: "Água", numeros: [922,923] },
+    { raridade: "ilustracao-rara", tipo: "Raios", numeros: [924,925,926] },
+    { raridade: "ilustracao-rara", tipo: "Psíquico", numeros: [927,928] },
+    { raridade: "ilustracao-rara", tipo: "Lutador", numeros: [929] },
+    { raridade: "ilustracao-rara", tipo: "Escuridão", numeros: [930,931] },
+    { raridade: "ilustracao-rara", tipo: "Metal", numeros: [932,933] },
+    { raridade: "ilustracao-rara", tipo: "Dragão", numeros: [934] },
+    { raridade: "ilustracao-rara", tipo: "Normal", numeros: [935,936,937] },
+    { raridade: "rara-ultra", tipo: "Fogo", numeros: [950] },
+    { raridade: "rara-ultra", tipo: "Normal", numeros: [951,964,976,978] },
+    { raridade: "rara-ultra", tipo: "Raios", numeros: [952,957,961,963] },
+    { raridade: "rara-ultra", tipo: "Grama", numeros: [953] },
+    { raridade: "rara-ultra", tipo: "Treinador", numeros: [954,970] },
+    { raridade: "rara-ultra", tipo: "Escuridão", numeros: [955,956] },
+    { raridade: "rara-ultra", tipo: "Água", numeros: [958,971,979] },
+    { raridade: "rara-ultra", tipo: "Psíquico", numeros: [959,960,967,968,969,972,973,975] },
+    { raridade: "rara-ultra", tipo: "Lutador", numeros: [962] },
+    { raridade: "rara-ultra", tipo: "Dragão", numeros: [965] },
+    { raridade: "rara-ultra", tipo: "Metal", numeros: [966,974,977] },
+    { raridade: "ilustracao-rara-especial", tipo: "Fogo", numeros: [938] },
+    { raridade: "ilustracao-rara-especial", tipo: "Água", numeros: [939] },
+    { raridade: "ilustracao-rara-especial", tipo: "Raios", numeros: [940,941] },
+    { raridade: "ilustracao-rara-especial", tipo: "Psíquico", numeros: [942,943,944] },
+    { raridade: "ilustracao-rara-especial", tipo: "Escuridão", numeros: [945] },
+    { raridade: "ilustracao-rara-especial", tipo: "Metal", numeros: [946] },
+    { raridade: "ilustracao-rara-especial", tipo: "Dragão", numeros: [947] },
+    { raridade: "mega-hiper-rara", tipo: "Psíquico", numeros: [948,949] },
 ];
 
 /* As 9 raridades jogáveis organizadas em 6 CLASSES de valor
@@ -14148,6 +14255,15 @@ const EXPANSOES = [
         // Vídeos do banner da DEX para esta expansão
         videoLarge: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/me02/header/pt-br/me02-large.mp4",
         videoSmall: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/me02/header/pt-br/me02-small.mp4"
+    },
+    {
+        // CELEBRACAO-30-ANOS-V1: logo oficial PT-BR; sem video por ora
+        // (bloco de video fica oculto, codigo ja trata) — pendente conferir
+        id: "celebracao-30-anos",
+        nome: "Celebração de 30 Anos",
+        logo: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/thirty/logo/ptbr/logo-no-video.png",
+        min: 792,
+        max: 979
     }
 ];
 
@@ -14216,6 +14332,17 @@ const ARTES_BOOSTER = [
             { img: "https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/C5.png" },
             { img: "https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/D5.png" }
         ]
+    },
+    {
+        // PLACEHOLDER oficial (logo 30 anos) ate existirem artes
+        // proprias A6-D6 no padrao das outras colecoes
+        nome: "Celebração de 30 Anos",
+        artes: [
+            { img: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/thirty/logo/ptbr/logo-no-video.png" },
+            { img: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/thirty/logo/ptbr/logo-no-video.png" },
+            { img: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/thirty/logo/ptbr/logo-no-video.png" },
+            { img: "https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/thirty/logo/ptbr/logo-no-video.png" }
+        ]
     }
 ];
 
@@ -14235,7 +14362,8 @@ const TIER_BASE_COLECAO = [
     "incomum",
     "rara",
     "rara-dupla",
-    "ilustracao-rara"
+    "ilustracao-rara",
+    "rara-ultra"
 ];
 
 // monta o carrossel a partir das coleções: 4 boosters por coleção,
@@ -15068,7 +15196,196 @@ const IMAGENS_CARTAS = {
     788: "https://dz3we2x72f7ol.cloudfront.net/expansions/phantasmal-flames/pt-br/8BXG_PTBR_127.png",
     789: "https://dz3we2x72f7ol.cloudfront.net/expansions/phantasmal-flames/pt-br/8BXG_PTBR_128.png",
     790: "https://dz3we2x72f7ol.cloudfront.net/expansions/phantasmal-flames/pt-br/8BXG_PTBR_129.png",
-    791: "https://dz3we2x72f7ol.cloudfront.net/expansions/phantasmal-flames/pt-br/8BXG_PTBR_130.png"
+    791: "https://dz3we2x72f7ol.cloudfront.net/expansions/phantasmal-flames/pt-br/8BXG_PTBR_130.png",
+    // ===== Celebracao de 30 Anos (792-979) =====
+    792: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_1.png",
+    793: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_2.png",
+    794: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_3.png",
+    795: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_4.png",
+    796: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_5.png",
+    797: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_6.png",
+    798: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_7.png",
+    799: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_8.png",
+    800: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_9.png",
+    801: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_10.png",
+    802: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_11.png",
+    803: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_12.png",
+    804: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_13.png",
+    805: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_14.png",
+    806: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_15.png",
+    807: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_16.png",
+    808: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_17.png",
+    809: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_18.png",
+    810: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_19.png",
+    811: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_20.png",
+    812: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_21.png",
+    813: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_22.png",
+    814: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_23.png",
+    815: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_24.png",
+    816: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_25.png",
+    817: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_26.png",
+    818: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_27.png",
+    819: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_28.png",
+    820: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_29.png",
+    821: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_30.png",
+    822: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_31.png",
+    823: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_32.png",
+    824: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_33.png",
+    825: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_34.png",
+    826: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_35.png",
+    827: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_36.png",
+    828: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_37.png",
+    829: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_38.png",
+    830: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_39.png",
+    831: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_40.png",
+    832: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_41.png",
+    833: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_42.png",
+    834: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_43.png",
+    835: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_44.png",
+    836: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_45.png",
+    837: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_46.png",
+    838: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_47.png",
+    839: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_48.png",
+    840: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_49.png",
+    841: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_50.png",
+    842: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_51.png",
+    843: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_52.png",
+    844: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_53.png",
+    845: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_54.png",
+    846: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_55.png",
+    847: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_56.png",
+    848: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_57.png",
+    849: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_58.png",
+    850: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_59.png",
+    851: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_60.png",
+    852: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_61.png",
+    853: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_62.png",
+    854: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_63.png",
+    855: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_64.png",
+    856: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_65.png",
+    857: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_66.png",
+    858: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_67.png",
+    859: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_68.png",
+    860: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_69.png",
+    861: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_70.png",
+    862: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_71.png",
+    863: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_72.png",
+    864: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_73.png",
+    865: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_74.png",
+    866: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_75.png",
+    867: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_76.png",
+    868: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_77.png",
+    869: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_78.png",
+    870: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_79.png",
+    871: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_80.png",
+    872: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_81.png",
+    873: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_82.png",
+    874: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_83.png",
+    875: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_84.png",
+    876: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_85.png",
+    877: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_86.png",
+    878: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_87.png",
+    879: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_88.png",
+    880: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_89.png",
+    881: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_90.png",
+    882: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_91.png",
+    883: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_92.png",
+    884: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_93.png",
+    885: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_94.png",
+    886: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_95.png",
+    887: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_96.png",
+    888: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_97.png",
+    889: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_98.png",
+    890: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_99.png",
+    891: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_100.png",
+    892: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_101.png",
+    893: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_102.png",
+    894: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_103.png",
+    895: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_104.png",
+    896: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_105.png",
+    897: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_106.png",
+    898: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_107.png",
+    899: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_108.png",
+    900: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_109.png",
+    901: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_110.png",
+    902: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_111.png",
+    903: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_112.png",
+    904: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_113.png",
+    905: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_114.png",
+    906: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_115.png",
+    907: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_116.png",
+    908: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_117.png",
+    909: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_118.png",
+    910: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_119.png",
+    911: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_120.png",
+    912: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_121.png",
+    913: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_122.png",
+    914: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_123.png",
+    915: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_124.png",
+    916: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_125.png",
+    917: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_126.png",
+    918: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_127.png",
+    919: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_128.png",
+    920: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_129.png",
+    921: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_130.png",
+    922: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_131.png",
+    923: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_132.png",
+    924: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_133.png",
+    925: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_134.png",
+    926: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_135.png",
+    927: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_136.png",
+    928: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_137.png",
+    929: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_138.png",
+    930: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_139.png",
+    931: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_140.png",
+    932: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_141.png",
+    933: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_142.png",
+    934: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_143.png",
+    935: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_144.png",
+    936: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_145.png",
+    937: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_146.png",
+    938: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_147.png",
+    939: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_148.png",
+    940: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_149.png",
+    941: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_150.png",
+    942: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_151.png",
+    943: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_152.png",
+    944: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_153.png",
+    945: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_154.png",
+    946: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_155.png",
+    947: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_156.png",
+    948: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_157.png",
+    949: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_PTBR_158.png",
+    950: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_1.png",
+    951: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_2.png",
+    952: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_3.png",
+    953: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_4.png",
+    954: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_5.png",
+    955: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_6.png",
+    956: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_7.png",
+    957: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_8.png",
+    958: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_9.png",
+    959: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_10.png",
+    960: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_11.png",
+    961: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_12.png",
+    962: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_13.png",
+    963: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_14.png",
+    964: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_15.png",
+    965: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_16.png",
+    966: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_17.png",
+    967: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_18.png",
+    968: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_19.png",
+    969: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_20.png",
+    970: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_21.png",
+    971: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_22.png",
+    972: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_23.png",
+    973: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_24.png",
+    974: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_25.png",
+    975: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_26.png",
+    976: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_27.png",
+    977: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_28.png",
+    978: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_29.png",
+    979: "https://dz3we2x72f7ol.cloudfront.net/expansions/30th-celebration/pt-br/2M6P_Classic_PTBR_30.png"
 };
 
 // no Discord, converte a arte de cada carta para o prefixo mapeado
@@ -16923,13 +17240,11 @@ montarDex();
    SELETOR DE BARALHO / EXPANSÃO (DEX)
 ===================================================== */
 
-// quantas caixas de expansão aparecem sempre na DEX. A caixa 1
-// mostra a logo da expansão real (Escuridão Absoluta) e usa a
-// faixa de números dela. As demais ainda não têm uma entrada em
-// EXPANSOES — mostram só o número e ficam com o slot VAZIO (min
-// > max, então o loop de montarDex() não gera nenhuma carta),
-// prontas pra quando você cadastrar um conjunto novo ali.
-const TOTAL_CAIXAS_EXPANSAO = 5;
+// quantas caixas de expansão aparecem sempre na DEX: uma por
+// coleção cadastrada em EXPANSOES. CARROSSEL-COLECOES-DINAMICO-V1:
+// era fixo em 5 e a 6ª coleção (Celebração de 30 Anos) nem
+// aparecia no carrossel nem era alcançável pelas setas.
+const TOTAL_CAIXAS_EXPANSAO = EXPANSOES.length;
 
 // devolve a faixa de números (min/max) que a DEX deve listar pra
 // caixa daquele índice — da expansão real se ela já existir em
@@ -16960,7 +17275,7 @@ function montarSeletorExpansao() {
     // fileira — as outras ficam em volta dela, em ordem circular
     // (dando a volta do fim pro começo quando precisa), então quem
     // muda é a ORDEM em que elas aparecem, não o índice de cada uma
-    const meio = Math.floor(TOTAL_CAIXAS_EXPANSAO / 2);
+    const meio = Math.floor((TOTAL_CAIXAS_EXPANSAO - 1) / 2);
 
     for (let pos = 0; pos < TOTAL_CAIXAS_EXPANSAO; pos++) {
 
@@ -16974,7 +17289,10 @@ function montarSeletorExpansao() {
 
         caixa.className =
             "expansao-box" +
-            (i === caixaExpansaoSelecionadaIndex ? " selecionada" : "");
+            (i === caixaExpansaoSelecionadaIndex ? " selecionada" : "") +
+            (Math.abs(offset) > 1 ? " fora-da-janela-mobile" : "");
+        caixa.dataset.expansaoIndex = i;
+        caixa.dataset.offset = offset;
         caixa.tabIndex = 0;
         caixa.setAttribute("role", "button");
 
@@ -17033,6 +17351,24 @@ function montarSeletorExpansao() {
         });
 
         wrap.appendChild(caixa);
+    }
+
+    // pontinhos de posição: um por coleção, na ordem de
+    // EXPANSOES (não na ordem circular das caixas)
+    const dots = document.getElementById("expansaoDots");
+    if (dots) {
+        dots.innerHTML = "";
+        EXPANSOES.forEach(function(exp, indiceDot) {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = indiceDot === caixaExpansaoSelecionadaIndex ? "ativo" : "";
+            dot.setAttribute("aria-label", exp.nome);
+            dot.title = exp.nome;
+            dot.addEventListener("click", function() {
+                selecionarCaixaExpansao(indiceDot);
+            });
+            dots.appendChild(dot);
+        });
     }
 }
 
@@ -21252,7 +21588,7 @@ function calcularConquistas() {
         { icone: "📚", nome: "Colecionador", desc: "Tenha 25 cartas diferentes.", atual: Math.min(total, 25), meta: 25 },
         { icone: "🗂️", nome: "Arquivo vivo", desc: "Tenha 100 cartas diferentes.", atual: Math.min(total, 100), meta: 100 },
         { icone: "🏛️", nome: "Museu DEX", desc: "Tenha 300 cartas diferentes.", atual: Math.min(total, 300), meta: 300 },
-        { icone: "👑", nome: "Coleção completa", desc: "Tenha as 791 cartas.", atual: total, meta: 791 },
+        { icone: "👑", nome: "Coleção completa", desc: "Tenha as " + DEX_TOTAL + " cartas.", atual: total, meta: DEX_TOTAL },
         { icone: "💎", nome: "Brilho raro", desc: "Tenha uma carta rara ou melhor.", atual: maiorOrdem >= 2 ? 1 : 0, meta: 1 },
         { icone: "🌟", nome: "Lenda viva", desc: "Tenha uma mega hiper rara.", atual: maiorOrdem >= 8 ? 1 : 0, meta: 1 },
         { icone: "⚡", nome: "Baralho montado", desc: "Coloque 3 cartas no baralho.", atual: deckCheio, meta: 3 },
@@ -21274,7 +21610,7 @@ function renderizarConquistas() {
     const feitas = lista.filter(function(c) { return c.atual >= c.meta; }).length;
 
     stats.innerHTML =
-        "<div><strong>" + DEX_POSSUIDAS.length + "/791</strong><small>cartas</small></div>"
+        "<div><strong>" + DEX_POSSUIDAS.length + "/" + DEX_TOTAL + "</strong><small>cartas</small></div>"
         + "<div><strong>+" + formatarTaxa(calcularTaxaTotalBaralho()) + "/s</strong><small>baralho</small></div>"
         + "<div><strong>Nv. " + CONTA_ESTADO.nivel + "</strong><small>conta</small></div>"
         + "<div><strong>" + feitas + "/" + lista.length + "</strong><small>conquistas</small></div>";
@@ -24578,7 +24914,8 @@ const DESTAQUES_POR_EXPANSAO = {
     "caos-ascendente": [142, 155, 242, 135, 185],
     "equilibrio-perfeito": [263, 289, 366, 273, 304],
     "herois-excelsos": [423, 388, 661, 660, 518, 445],
-    "fogo-fantasmagorico": [745, 717, 791, 722, 674]
+    "fogo-fantasmagorico": [745, 717, 791, 722, 674],
+    "celebracao-30-anos": [940, 948, 949, 941, 950]
 };
 
 let _destaquesSet = null;
@@ -27172,7 +27509,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 pelo botão ♻️ na COLEÇÃO.</p></div>
             <div class="tutorial-passo"><span>5</span>
                 <p><strong>Troque com amigos</strong> na aba TROCAS e complete as
-                791 cartas das 5 expansões. 🏆 no topo mostra suas conquistas.</p></div>
+                979 cartas das 6 expansões. 🏆 no topo mostra suas conquistas.</p></div>
         </div>
         <button type="button" class="melhoria-btn" data-fechar="tutorialOverlay">
             Entendi, bora jogar
@@ -27490,7 +27827,7 @@ document.addEventListener("load", function (e) {
   .dex-fase-carrossel{padding-top:70px!important}
   .expansao-boxes-area{margin-top:10px!important;margin-bottom:20px!important}
   .expansao-box{flex:none!important;margin:0;width:58px;height:260px;opacity:.55}
-  .expansao-box:nth-child(1),.expansao-box:nth-child(5){display:none}
+  .expansao-box.fora-da-janela-mobile{display:none}
   .expansao-box.selecionada{width:222px;height:340px;opacity:1}
   .expansao-box.selecionada .expansao-box-logo{padding:16%!important;transform:scale(1)!important;object-position:center}
   .expansao-box.selecionada .expansao-box-subtitulo{opacity:1;transform:none;font-size:14px}
@@ -27556,7 +27893,9 @@ document.addEventListener("load", function (e) {
 </style>
 <!-- VIDEO-FUNDO-FIXO-V1 -->
 <style>
+/* INICIO-VIDEO-CAPAS-V1 */
 .dex-hero-video{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;z-index:0!important;pointer-events:none!important}
+body.autenticando .dex-hero-video{display:none!important}
 .dex-hero-video video{width:100%!important;height:100%!important;object-fit:cover!important;pointer-events:none!important}
 .dex-fase-destaques::before{display:none!important}
 #dex .dex-wrap{position:relative;z-index:1}
@@ -27567,13 +27906,26 @@ document.addEventListener("load", function (e) {
   document.body.appendChild(v);
   function sync(){
     var c=document.getElementById('dex');
-    v.style.display=(c&&c.style.display!=='none')?'block':'none';
+    /* INICIO-VIDEO-CAPAS-V1: display COMPUTADO, nao o inline.
+       #dex nasce sem inline (CSS .page/body.autenticando esconde)
+       e o teste antigo lia isso como "visivel": video fixo vazava
+       sobre login/Inicio ate a primeira troca de pagina. */
+    var naDex=!!c&&getComputedStyle(c).display!=='none'&&
+      !document.body.classList.contains('autenticando');
+    v.style.display=naDex?'block':'none';
+    var vid=v.querySelector('video');
+    if(vid){
+      if(naDex){ if(vid.paused&&vid.readyState>0){var pr=vid.play();if(pr&&pr.catch)pr.catch(function(){});} }
+      else if(!vid.paused) vid.pause();
+    }
   }
   // AUDITORIA-LEVA2-V1: antes observava body inteiro com subtree
   // (toda mudanca de classe/estilo disparava sync). So o #dex
   // importa: trocarPagina alterna o style.display dele.
   var alvoObs=document.getElementById('dex');
   if(alvoObs) new MutationObserver(sync).observe(alvoObs,{attributes:true,attributeFilter:['class','style']});
+  /* sair do login muda a classe do body, nao o #dex */
+  new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilter:['class']});
   sync();
 })();
 </script>
@@ -28187,6 +28539,8 @@ document.addEventListener("load", function (e) {
     box-sizing:border-box;color:#fff;
     font-family:system-ui,-apple-system,sans-serif;
   }
+  /* INICIO-VIDEO-CAPAS-V1: fundo/veu nunca por cima do leque */
+  .im-bg,.im-veil{pointer-events:none}
   .im-bg{
     position:absolute;inset:-40px;background-size:cover;
     background-position:center;filter:brightness(.55) saturate(1.3);
@@ -28336,6 +28690,35 @@ document.addEventListener("load", function (e) {
     var a=ARTES_BOOSTER[ci]&&ARTES_BOOSTER[ci].artes[0];
     return a?a.img:"";
   }
+  /* INICIO-VIDEO-CAPAS-V1: capa/logo que falhar (rajada de imagens
+     do GitHub na previa sem cache) tenta de novo com espera, em
+     vez de ficar img-quebrada (opacity:0) pra sempre e o leque
+     sumir sobrando so o fundo gigante. */
+  function tentarDeNovo(img){
+    if(!img||img.dataset.imTentando)return;
+    var tentativas=parseInt(img.dataset.imTentativas||"0",10)||0;
+    if(tentativas>=10)return;
+    img.dataset.imTentando="1";
+    img.dataset.imTentativas=String(tentativas+1);
+    setTimeout(function(){
+      delete img.dataset.imTentando;
+      img.classList.remove("img-quebrada");
+      var base=img.dataset.imSrc||img.getAttribute("src")||"";
+      if(!base)return;
+      img.src=base+(base.indexOf("?")>=0?"&":"?")+
+        "dexRetry="+(tentativas+1);
+    },700+tentativas*900);
+  }
+  function prepararImg(img){
+    if(!img)return;
+    if(!img.dataset.imSrc)img.dataset.imSrc=img.getAttribute("src")||"";
+    img.addEventListener("error",function(){tentarDeNovo(img);});
+    img.addEventListener("load",function(){
+      img.classList.remove("img-quebrada");
+      img.dataset.imTentativas="0";
+    });
+    if(img.complete&&img.naturalWidth===0)tentarDeNovo(img);
+  }
   function progressoDe(ci){
     var exp=EXPANSOES[ci],total=exp.max-exp.min+1,tem=0;
     if(typeof DEX_POSSUIDAS!=="undefined"){
@@ -28366,6 +28749,8 @@ document.addEventListener("load", function (e) {
       b.setAttribute("aria-label","Booster "+exp.nome);
       b.innerHTML='<img class="im-pack" src="'+arteDe(ci)+'" alt="Booster '+
         exp.nome+'"><img class="im-nome" src="'+exp.logo+'" alt="'+exp.nome+'">';
+      prepararImg(b.querySelector(".im-pack"));
+      prepararImg(b.querySelector(".im-nome"));
       b.addEventListener("click",function(){
         if(i!==1){var t=trio[1];trio[1]=trio[i];trio[i]=t;desenhar();}
       });
@@ -28404,6 +28789,7 @@ document.addEventListener("load", function (e) {
   raiz.querySelectorAll("[data-im-ir]").forEach(function(b){
     b.addEventListener("click",function(){ir(b.getAttribute("data-im-ir"));});
   });
+  prepararImg(raiz.querySelector(".im-logo"));
   desenhar();
   /* saldo/nível/progresso acompanham o jogo enquanto a INÍCIO está
      aberta (sem redesenhar o leque, pra não reiniciar a animação) */
@@ -28411,6 +28797,10 @@ document.addEventListener("load", function (e) {
     if(document.hidden)return; /* AUDITORIA-FINAL-V1 (B9) */
     dadosJogador();
     if(pagina.style.display==="none"||window.innerWidth>760)return;
+    /* INICIO-VIDEO-CAPAS-V1: capa/logo quebrada tenta de novo */
+    raiz.querySelectorAll(".im-pack,.im-nome,.im-logo").forEach(function(img){
+      if(img.complete&&img.naturalWidth===0)tentarDeNovo(img);
+    });
     var exp=EXPANSOES[trio[1]],p=progressoDe(trio[1]);
     document.getElementById("imProg").textContent=
       exp.nome+" \u00b7 "+p.tem+"/"+p.total+
