@@ -123,8 +123,11 @@ body {
     --img-balao: url("https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/CHAT.png");
     --img-efeito: url("https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/Efeito%201.png");
     --img-edge: url("https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/Edge.png");
-    --img-noise-base: url("https://assets.codepen.io/13471/noise-base.png");
-    --img-noise-top: url("https://assets.codepen.io/13471/noise-top.png");
+    /* AUDITORIA-FINAL-V1 (M6): texturas noise do CodePen removidas
+       (mortas/404). Gradiente transparente = mesmo render de hoje:
+       a mascara que falha apaga o glow; mask:none o acenderia. */
+    --img-noise-base: linear-gradient(transparent, transparent);
+    --img-noise-top: linear-gradient(transparent, transparent);
 
     /* fundo da fase CARTAS EM DESTAQUE (não tem vídeo): EDGE 6.png
        atrás de tudo, reduzida e centralizada */
@@ -874,7 +877,8 @@ body.sem-fundo-dinamico .bg-image {
     position: relative;
 
     width: 100%;
-    height: calc(100vh - 65px);
+    height: calc(100vh - 65px); /* fallback sem dvh */
+    height: calc(100dvh - 65px); /* AUDITORIA-LEVA1-V1 M5 */
 
     display: flex;
     flex-direction: column;
@@ -1751,7 +1755,8 @@ body.sem-fundo-dinamico .bg-image {
 .page {
 
     width: 100%;
-    height: calc(100vh - 65px);
+    height: calc(100vh - 65px); /* fallback sem dvh */
+    height: calc(100dvh - 65px); /* AUDITORIA-LEVA1-V1 M5 */
 
     display: none;
 
@@ -2467,7 +2472,7 @@ body.sem-fundo-dinamico .bg-image {
 
 /* Vídeo de fundo da DEX:
    absoluto dentro da fase do carrossel, mas com a ALTURA DA TELA
-   (mesma conta das páginas: 100vh - navbar) — assim o object-fit
+   (mesma conta das páginas: 100dvh - navbar) — assim o object-fit
    cover trabalha com o formato da tela e não corta os cantos como
    quando esticava pela altura inteira da fase. Ao rolar para
    Destaques/Coleção sai de cena junto com a fase. */
@@ -2482,7 +2487,8 @@ body.sem-fundo-dinamico .bg-image {
     left: -30px;
     right: -30px;
 
-    height: calc(100vh - 65px);
+    height: calc(100vh - 65px); /* fallback sem dvh */
+    height: calc(100dvh - 65px); /* AUDITORIA-LEVA1-V1 M5 */
 
     margin: 0;
 
@@ -2500,7 +2506,8 @@ body.sem-fundo-dinamico .bg-image {
 
 @media (max-width: 760px) {
     .dex-hero-video {
-        height: calc(100vh - 56px);
+        height: calc(100vh - 56px); /* fallback sem dvh */
+        height: calc(100dvh - 56px); /* AUDITORIA-LEVA1-V1 M5 */
     }
 }
 
@@ -4141,7 +4148,7 @@ body.sem-fundo-dinamico .bg-image {
     padding: 1px 6px;
     border-radius: 6px;
 
-    font-size: 9px;
+    font-size: 10px; /* AUDITORIA-M2M4-V1 (M4): piso 10px */
     font-weight: 900;
     letter-spacing: .3px;
 
@@ -4382,8 +4389,8 @@ body.sem-fundo-dinamico .bg-image {
 /* acessibilidade: todo brilho contínuo novo respeita
    prefers-reduced-motion — os contornos estáticos permanecem */
 @media (prefers-reduced-motion: reduce) {
-    /* borda elétrica animada respeita reduced-motion via CSS
-       (.eb-main filter:none) — nada a fazer aqui */
+    /* borda eletrica (.carta-fx-border) e filtro SVG estatico,
+       sem animacao propria — nada a fazer aqui (B3) */
     .dex-evoluir-dot,
     .dex-slot.owned[data-classe="full-art"] .carta-fx-border::before,
     .dex-flip-card[data-classe="full-art"] .dex-flip-front::after {
@@ -4457,14 +4464,8 @@ body.sem-fundo-dinamico .bg-image {
                scale(var(--fly-scale, 0.4))
                rotateY(0deg);
 
-    will-change: transform, filter;
+    will-change: transform; /* AUDITORIA-M2M4-V1 (B8): filter estatico fora */
     filter: drop-shadow(0 8px 24px rgba(0,0,0,0.6));
-}
-
-/* Animação única: voa + gira ao mesmo tempo, pulsa ao pousar */
-.dex-flip-card.spinning {
-    animation:
-        dexCardFlyAndSpin var(--flip-dur, 1.1s) cubic-bezier(0.22, 0.68, 0, 1.0) forwards;
 }
 
 /* Estado final após animação (para o glow persistir) */
@@ -4476,32 +4477,10 @@ body.sem-fundo-dinamico .bg-image {
     transition: filter 0.3s ease;
 }
 
-/* Fechando: volta ao slot encolhendo e sumindo */
-.dex-flip-card.closing {
-    transition:
-        transform 0.45s cubic-bezier(0.4, 0, 0.8, 0.6),
-        filter    0.35s ease,
-        opacity   0.3s  ease;
-
-    transform: translate(var(--fly-x, 0px), var(--fly-y, 0px))
-               scale(var(--fly-scale, 0.4))
-               rotateY(180deg);
-
-    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
-    opacity: 0;
-}
-
-/* Enquanto a animação de voo/giro está em andamento (controlada
-   via JS/rAF), quem decide qual face aparece é o próprio JS —
-   olhando o ângulo Y real a cada frame e alternando a opacidade.
-   Isso contorna um bug real do Chromium: com rotações compostas
-   (rotateX + rotateY somando mais de 360°, como no giro de 720°
-   daqui), o backface-visibility soma o ângulo errado e pode
-   esconder a face que deveria estar visível — foi essa a causa
-   do verso aparecer "sem capa de fundo" ao girar. Durante a
-   animação a gente desliga o backface-visibility (deixando as
-   duas faces "visíveis" ao navegador) e controla manualmente via
-   opacity, que não sofre desse bug. */
+/* Durante a ida do giro CSS (animarAberturaFlip marca
+   data-animando-flip so na ida, nunca na volta), as faces
+   ficam com backface-visibility visivel — comportamento do
+   estado aprovado; nao mexer sem previa no aparelho. */
 .dex-flip-card[data-animando-flip] .dex-flip-front,
 .dex-flip-card[data-animando-flip] .dex-flip-back {
     backface-visibility: visible;
@@ -4618,22 +4597,6 @@ body.sem-fundo-dinamico .bg-image {
     overflow: hidden;
 }
 
-/* Sombra projetada abaixo da carta no stage */
-.dex-flip-shadow {
-    position: absolute;
-    bottom: -28px;
-    left: 10%;
-    right: 10%;
-    height: 40px;
-    border-radius: 50%;
-    background: rgba(0,0,0,0.5);
-    filter: blur(16px);
-    transform: scaleX(1);
-    transform-origin: center bottom;
-    pointer-events: none;
-    animation: dexCardShadowPulse 1.05s cubic-bezier(0.2, 0.82, 0.3, 1) forwards;
-}
-
 /* Botão "fechar" (×) exibido no overlay quando a carta pousou.
    Fica acima do painel de evolução (9002) pra continuar clicável
    mesmo se o painel crescer perto do canto em telas baixas. */
@@ -4701,56 +4664,86 @@ body.sem-fundo-dinamico .bg-image {
     pointer-events: none;
 }
 
-/* ---- Keyframes ---- */
+/* ---- Giro CSS: estado final consolidado (AUDITORIA-A1-FLIP) ----
+   Antes eram 8 patches empilhados no fim do arquivo
+   (FLIP-LEVE-MOBILE/OTIMIZADO/CSS-BOOSTER/FLUIDO/RITMO/
+   VOLTA-CSS/IDA-140/AUDITORIA) se sobrescrevendo: a duracao da
+   ida ja foi 750ms, 0,75s, 0,9s e 1,1s ate fechar em 1,40s em
+   qualquer tela, e flipCssBooster tinha duas versoes de
+   keyframes. Vale SO o que esta aqui: ida 1,40s, volta 0,7s,
+   mesma curva nas duas. Nao recriar camada nova no fim do
+   arquivo: ajuste de giro se faz neste bloco, com previa. */
+@keyframes flipCssBooster {
+    0%   { transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) rotateY(180deg) scale(var(--fly-scale, .4)); }
+    55%  { transform: translate(0, 0) rotateY(720deg) scale(1.05); }
+    82%  { transform: translate(0, 0) rotateY(1080deg) scale(1.12); }
+    100% { transform: translate(0, 0) rotateY(1080deg) scale(1); }
+}
 
-/*
-   Animação principal: voa do slot para o centro girando 360°,
-   depois faz UM pulso de escala ao pousar.
-   Os valores --fly-x / --fly-y / --fly-scale vêm do JS.
-*/
-@keyframes dexCardFlyAndSpin {
-    /* --- ponto de partida: carta no slot, tamanho do slot --- */
-    0% {
-        transform: translate(var(--fly-x), var(--fly-y))
-                   scale(var(--fly-scale))
-                   rotateY(0deg);
-        filter: drop-shadow(0 8px 24px rgba(0,0,0,0.6));
+@keyframes flipVoltaCss {
+    0%   { transform: translate(0, 0) rotateY(0deg) scale(1); opacity: 1; }
+    45%  { transform: translate(calc(var(--fly-x, 0px) * .4), calc(var(--fly-y, 0px) * .4)) rotateY(360deg) scale(.85); opacity: 1; }
+    100% { transform: translate(var(--fly-x, 0px), var(--fly-y, 0px)) rotateY(720deg) scale(var(--fly-scale, .4)); opacity: 0; }
+}
+
+.dex-flip-card.flip-css {
+    animation: flipCssBooster 1.4s cubic-bezier(.25, .8, .35, 1) forwards;
+}
+
+.dex-flip-card.flip-volta {
+    animation: flipVoltaCss .7s cubic-bezier(.25, .8, .35, 1) forwards;
+}
+
+/* Durante a ida: sem filtro na carta e sem sombra nas faces.
+   O !important e necessario pra vencer a sombra da moldura
+   rara (data-classe epica/lendaria, especificidade maior);
+   ao pousar o atributo sai e a borda rara volta inteira. */
+.dex-flip-card[data-animando-flip] {
+    filter: none !important;
+}
+
+.dex-flip-card[data-animando-flip] .dex-flip-front,
+.dex-flip-card[data-animando-flip] .dex-flip-back {
+    box-shadow: none !important;
+}
+
+@media (max-width: 760px) {
+    /* celular: overlay sem blur e mais escuro, sem transicao;
+       carta sem filtro/sombra/brilho; outras cartas dimmed sem
+       filtro; fundo (video fixo + bg) escondido enquanto o flip
+       esta aberto — video so pausa/esconde, nunca e removido */
+    .dex-flip-overlay {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(4, 5, 10, .82);
+        transition: none !important;
     }
-    /* --- 40%: metade do caminho, verso aparece --- */
-    40% {
-        transform: translate(
-                       calc(var(--fly-x) * 0.3),
-                       calc(var(--fly-y) * 0.3)
-                   )
-                   scale(calc(var(--fly-scale) + (1 - var(--fly-scale)) * 0.7))
-                   rotateY(180deg);
-        filter: drop-shadow(0 20px 50px rgba(0,0,0,0.8));
+
+    .dex-flip-card.flip-css {
+        will-change: transform;
     }
-    /* --- 72%: chega no centro, giro quase completo --- */
-    72% {
-        transform: translate(0, 0)
-                   scale(1)
-                   rotateY(340deg);
-        filter: drop-shadow(0 30px 60px rgba(0,0,0,0.85));
+
+    .dex-flip-front::after {
+        display: none !important;
     }
-    /* --- 80%: giro terminado, carta parada no centro --- */
-    80% {
-        transform: translate(0, 0) scale(1) rotateY(360deg);
-        filter: drop-shadow(0 30px 60px rgba(0,0,0,0.85));
+
+    .dex-slot.dex-slot-dimmed {
+        filter: none !important;
+        transition: none !important;
     }
-    /* --- 90%: pulso de chegada (expande um pouco) --- */
-    90% {
-        transform: translate(0, 0) scale(1.07) rotateY(360deg);
-        filter:
-            drop-shadow(0 0 22px var(--flip-glow-color, rgba(168,85,247,0.8)))
-            drop-shadow(0 30px 60px rgba(0,0,0,0.85));
+
+    .dex-flip-card {
+        filter: none !important;
     }
-    /* --- 100%: volta ao tamanho normal com glow --- */
-    100% {
-        transform: translate(0, 0) scale(1) rotateY(360deg);
-        filter:
-            drop-shadow(0 0 18px var(--flip-glow-color, rgba(168,85,247,0.7)))
-            drop-shadow(0 30px 60px rgba(0,0,0,0.85));
+
+    .dex-flip-front,
+    .dex-flip-back {
+        box-shadow: none !important;
+    }
+
+    body.flip-aberto .dex-hero-video,
+    body.flip-aberto .bg-image {
+        visibility: hidden !important;
     }
 }
 
@@ -6112,17 +6105,7 @@ body.sem-fundo-dinamico .bg-image {
     100% { opacity: 0;   transform: scale(2.2); }
 }
 
-.pacote-progresso {
-
-    margin-top: 20px;
-
-    color: #888;
-
-    font-size: 12px;
-    font-weight: bold;
-    letter-spacing: .5px;
-    text-transform: uppercase;
-}
+/* AUDITORIA-M2M4-V1 (B3): .pacote-progresso removida (orfa) */
 
 /* --- resumo final --- */
 
@@ -6265,19 +6248,13 @@ body.sem-fundo-dinamico .bg-image {
     text-shadow: 0 1px 4px rgba(0,0,0,.9);
 }
 
-.resumo-item-numero {
-
-    color: var(--rc, #f4c430);
-
-    font-weight: 900;
-    font-size: 14px;
-}
+/* AUDITORIA-M2M4-V1 (B3): .resumo-item-numero removida (orfa) */
 
 .resumo-item-nome {
 
     color: #999;
 
-    font-size: 9px;
+    font-size: 10px; /* AUDITORIA-M2M4-V1 (M4): piso 10px */
     font-weight: bold;
     letter-spacing: .4px;
     text-transform: uppercase;
@@ -6297,7 +6274,7 @@ body.sem-fundo-dinamico .bg-image {
     background: #28e0ff;
     color: #05070b;
 
-    font-size: 8px;
+    font-size: 10px; /* AUDITORIA-M2M4-V1 (M4): piso 10px */
     font-weight: 900;
     letter-spacing: .3px;
 
@@ -6325,33 +6302,7 @@ body.sem-fundo-dinamico .bg-image {
     }
 }
 
-.resumo-item-qtd {
-
-    position: absolute;
-
-    bottom: -8px;
-    left: 50%;
-
-    transform: translateX(-50%);
-
-    width: 20px;
-    height: 20px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: #2b2f38;
-
-    border: 1px solid rgba(255,255,255,0.2);
-
-    border-radius: 50%;
-
-    color: #fff;
-
-    font-size: 10px;
-    font-weight: 900;
-}
+/* AUDITORIA-M2M4-V1 (B3): .resumo-item-qtd removida (orfa) */
 
 .resumo-ok-wrap {
     position: relative;
@@ -7003,7 +6954,7 @@ body.sem-fundo-dinamico .bg-image {
     opacity: var(--card-opacity, 1);
 
     transition: transform .12s ease-out, box-shadow 0.2s ease, opacity .3s ease;
-    will-change: transform, filter, opacity;
+    will-change: transform, opacity; /* AUDITORIA-M2M4-V1 (B8) */
 
     background-color: #040712;
     background-image: var(--card-img, none);
@@ -7218,7 +7169,7 @@ body.sem-fundo-dinamico .bg-image {
 
     color: #d5d8de;
 
-    font-size: clamp(9px, 1.1vw, 12px);
+    font-size: clamp(10px, 1.1vw, 12px); /* AUDITORIA-M2M4-V1 (M4) */
     font-weight: bold;
     text-transform: uppercase;
     letter-spacing: .4px;
@@ -7357,29 +7308,7 @@ body.sem-fundo-dinamico .bg-image {
    AMIGOS
 ========================= */
 
-.amigos-badge {
-    position: absolute;
-    top: -6px;
-    right: -14px;
-
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    border-radius: 999px;
-
-    background: #ff3b3b;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 900;
-    line-height: 1;
-
-    box-shadow: 0 0 0 2px #0b0e15;
-}
+/* AUDITORIA-M2M4-V1 (B3): .amigos-badge removida (orfa) */
 
 .amigos-wrap {
     width: min(560px, 92vw);
@@ -7719,11 +7648,13 @@ body.sem-fundo-dinamico .bg-image {
     }
 
     .carousel-area {
-        height: calc(100vh - 56px);
+        height: calc(100vh - 56px); /* fallback sem dvh */
+        height: calc(100dvh - 56px); /* AUDITORIA-LEVA1-V1 M5 */
     }
 
     .page {
-        height: calc(100vh - 56px);
+        height: calc(100vh - 56px); /* fallback sem dvh */
+        height: calc(100dvh - 56px); /* AUDITORIA-LEVA1-V1 M5 */
     }
 
     .btn {
@@ -8643,7 +8574,7 @@ select:focus-visible,
     }
 
     .dex-scroll-dica-texto {
-        font-size: 8px;
+        font-size: 10px; /* AUDITORIA-M2M4-V1 (M4): piso 10px */
     }
 }
 
@@ -9113,7 +9044,9 @@ body.autenticando .bg-overlay {
     --background-x: 50%;
     --background-y: 50%;
 
-    --pfc-grain: url(https://assets.codepen.io/13471/grain.webp);
+    /* AUDITORIA-FINAL-V1 (M6): grain do CodePen removido (morto/404);
+       camada transparente mantem o shine identico ao de hoje */
+    --pfc-grain: linear-gradient(transparent, transparent);
     --pfc-img: url(https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/pf%20card.jpg);
 
     perspective: 500px;
@@ -9406,12 +9339,11 @@ body.autenticando .bg-overlay {
     z-index: 4;
 }
 
-.pfc-shine,
-.pfc-glare,
-.pfc-avatar {
-    will-change: transform, opacity, background-image, background-size,
-        background-position, background-blend-mode, filter, box-shadow;
-}
+/* AUDITORIA-M2M4-V1 (B8): will-change permanente do shine/glare/
+   avatar do cartao removido (camadas de GPU ociosas no celular;
+   o tilt do hover nao precisa da reserva). Ficam de proposito:
+   .card-face (flutua sem parar no leque), flip/abertura (elementos
+   transitorios, so existem animando). */
 
 /* avatar LIMPO acima do shine/glare — o efeito holográfico
    fica só no corpo do cartão, nunca sobre a foto */
@@ -9650,7 +9582,7 @@ body.autenticando .bg-overlay {
 }
 
 .cj-xp-label {
-    font-size: 9px;
+    font-size: 10px; /* AUDITORIA-M2M4-V1 (M4): piso 10px */
     font-weight: 800;
     letter-spacing: .04em;
     color: rgba(255,255,255,0.85);
@@ -9890,11 +9822,7 @@ body.autenticando .bg-overlay {
     cursor: default;
 }
 
-.editor-opcoes {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-}
+/* AUDITORIA-M2M4-V1 (B3): .editor-opcoes removida (orfa) */
 
 .editor-secao-titulo {
     font-size: 11px;
@@ -10551,7 +10479,7 @@ body.autenticando .bg-overlay {
     align-items: center;
     justify-content: center;
 
-    font-size: 8px;
+    font-size: 10px; /* AUDITORIA-M2M4-V1 (M4): piso 10px */
     font-weight: 800;
     color: #666;
 
@@ -10570,7 +10498,7 @@ body.autenticando .bg-overlay {
     bottom: 2px;
     background: rgba(0,0,0,0.65);
     color: #fff;
-    font-size: 9px;
+    font-size: 10px; /* AUDITORIA-M2M4-V1 (M4): piso 10px */
     font-weight: 900;
     padding: 1px 4px;
     border-radius: 6px;
@@ -11484,7 +11412,7 @@ button:focus-visible,
     .submenu { top: 68px !important; max-width: calc(100vw - 16px); }
     .sub-button { padding: 10px 14px; font-size: 13px; }
     /* blur pesado custa caro no celular */
-    .submenu, .melhoria-overlay, .tutorial-overlay {
+    .submenu, .melhoria-overlay { /* AUDITORIA-M2M4-V1 (B3) */
         backdrop-filter: blur(4px);
         -webkit-backdrop-filter: blur(4px);
     }
@@ -12463,7 +12391,7 @@ button:focus-visible,
 
             <h2 class="dex-colecao-titulo">CARTAS</h2>
 
-            <div class="dex-filtros-wrap" id="dexFiltrosWrap">
+            <div class="dex-filtros-wrap">
 
                 <div class="dex-filtro-topo">
 
@@ -12530,7 +12458,7 @@ button:focus-visible,
                                 id="dexFiltroToggleBtn">
                                 <span class="dex-filtro-toggle-icone">⚙️</span>
                                 <span>Filtrar</span>
-                                <span class="dex-filtro-toggle-seta" id="dexFiltroToggleSeta">▾</span>
+                                <span class="dex-filtro-toggle-seta">▾</span>
                             </button>
 
                             <div class="dex-filtro-painel" id="dexFiltroPainel">
@@ -12538,6 +12466,9 @@ button:focus-visible,
                             <div class="dex-filtro-campo">
                                 <label class="dex-filtro-label">Raridade</label>
 
+                                <!-- ids dropdown*Label/Painel sao lidos por
+                                     concatenacao no JS ("dropdown"+nome+"Painel");
+                                     nao remover (AUDITORIA-LEVA1-V1 B2) -->
                                 <div class="dex-filtro-dropdown" id="dropdownRaridade">
                                     <button
                                         type="button"
@@ -12658,7 +12589,6 @@ button:focus-visible,
 
                     <img
                         class="deck-slot-selo"
-                        src=""
                         alt="">
 
                     <div class="deck-slot-label">
@@ -12680,7 +12610,6 @@ button:focus-visible,
 
                     <img
                         class="deck-slot-selo"
-                        src=""
                         alt="">
 
                     <div class="deck-slot-label">
@@ -12702,7 +12631,6 @@ button:focus-visible,
 
                     <img
                         class="deck-slot-selo"
-                        src=""
                         alt="">
 
                     <div class="deck-slot-label">
@@ -13253,8 +13181,8 @@ button:focus-visible,
             <div class="pacote-corte-zona"></div>
             <div class="pacote-corte-linha" id="pacoteCorteLinha"></div>
 
-            <img id="pacoteFechadoImgBase" class="pacote-fechado-img pacote-fechado-base" src="" alt="Pacote">
-            <img id="pacoteFechadoImgTopo" class="pacote-fechado-img pacote-fechado-topo" src="" alt="Pacote">
+            <img id="pacoteFechadoImgBase" class="pacote-fechado-img pacote-fechado-base" alt="Pacote">
+            <img id="pacoteFechadoImgTopo" class="pacote-fechado-img pacote-fechado-topo" alt="Pacote">
 
         </div>
 
@@ -13429,12 +13357,13 @@ button:focus-visible,
 
 
 <!--
-    Cliente oficial do Supabase — usado SOMENTE pelo módulo "AMIGOS"
-    (ver comentário "AMIGOS — SUPABASE" mais abaixo) para chamadas
-    RPC autenticadas e para o Supabase Realtime (status online e
-    atualizações de pedidos/amizades em tempo real). O resto do
-    projeto continua 100% via fetch puro (auth e save), sem depender
-    desta lib. Se remover o sistema de amigos, remova esta tag junto.
+    Cliente oficial do Supabase — usado pelos módulos sociais
+    (AMIGOS e TROCAS, um createClient no DEX_SOCIAL —
+    AUDITORIA-FINAL-V1 A2) para chamadas RPC
+    autenticadas e Realtime (status online, pedidos e trocas em
+    tempo real). Auth, economia do servidor e sync usam fetch
+    puro, sem depender desta lib. Só remover a tag se amigos E
+    trocas saírem juntos.
 -->
 <!-- AUDITORIA-LEVA2-V1: versao travada + SRI (antes @2 flutuante) -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
@@ -13455,7 +13384,7 @@ button:focus-visible,
      /cdn-cards/  -> https://dz3we2x72f7ol.cloudfront.net/expansions/
      /cdn-assets/ -> https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/
      /cdn-videos/ -> https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/
-     /cdn-noise/  -> https://assets.codepen.io/13471/  (morto/404; mantido por clareza)
+     (AUDITORIA-FINAL-V1 M6: /cdn-noise/ removido, textura morta)
 ===================================================== */
 const DEX_EM_DISCORD = /\.discordsays\.com$/i.test(location.hostname);
 function DEX_URL_FINAL(u) {
@@ -13463,8 +13392,7 @@ function DEX_URL_FINAL(u) {
     const MAPAS = [
         ["https://dz3we2x72f7ol.cloudfront.net/expansions/", "/cdn-cards/"],
         ["https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/", "/cdn-assets/"],
-        ["https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/", "/cdn-videos/"],
-        ["https://assets.codepen.io/13471/", "/cdn-noise/"]
+        ["https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/", "/cdn-videos/"]
     ];
     for (let i = 0; i < MAPAS.length; i++) {
         if (u.indexOf(MAPAS[i][0]) === 0) return MAPAS[i][1] + u.slice(MAPAS[i][0].length);
@@ -13485,9 +13413,7 @@ if (DEX_EM_DISCORD) {
         ["--img-balao", "https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/CHAT.png"],
         ["--img-efeito", "https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/Efeito%201.png"],
         ["--img-edge", "https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/Edge.png"],
-        ["--img-fundo-destaques", "https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/EDGE%206.png"],
-        ["--img-noise-base", "https://assets.codepen.io/13471/noise-base.png"],
-        ["--img-noise-top", "https://assets.codepen.io/13471/noise-top.png"]
+        ["--img-fundo-destaques", "https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/EDGE%206.png"]
     ];
     for (let i = 0; i < CSS_IMGS.length; i++) {
         document.documentElement.style.setProperty(CSS_IMGS[i][0], 'url("' + DEX_URL_FINAL(CSS_IMGS[i][1]) + '")');
@@ -15169,15 +15095,14 @@ function taxaMoedasCarta(numero) {
 // raridades de topo (valores grandes) ficam melhores mais enxutas
 function formatarTaxa(valor) {
 
-    if (valor < 10) {
-        return valor.toFixed(2);
-    }
+    // AUDITORIA-LEVA1-V1 (M1): pt-BR tambem na taxa (0,60, nao 0.60);
+    // as casas ficam porque taxa pequena some se truncar pra inteiro
+    const casas = valor < 10 ? 2 : (valor < 100 ? 1 : 0);
 
-    if (valor < 100) {
-        return valor.toFixed(1);
-    }
-
-    return valor.toFixed(0);
+    return valor.toLocaleString("pt-BR", {
+        minimumFractionDigits: casas,
+        maximumFractionDigits: casas
+    });
 }
 
 // formato padrão de número de carta em toda a interface: "#001"
@@ -15196,10 +15121,9 @@ function sortearPreco(raridade) {
     return Math.round(valor / 100) * 100;
 }
 
-// resorteia o preço do booster que acabou de chegar ao centro do
-// carrossel — sem isso, como só existem poucos boosters
-// diferentes, o mesmo valor ficaria se repetindo toda vez que o
-// carrossel volta pro mesmo booster
+// reaplica o preço (fixo, ver sortearPreco) do booster que
+// acabou de chegar ao centro do carrossel — o nome ficou da
+// época em que o preço era sorteado a cada aparição
 function resortearPrecoCentro(cardIndex) {
 
     const booster = cards[cardIndex];
@@ -15209,16 +15133,20 @@ function resortearPrecoCentro(cardIndex) {
 
 function formatarPreco(valor) {
 
+    // AUDITORIA-LEVA1-V1 (M1): K/M e o visual aprovado; decimal em
+    // pt-BR (1,5K). Valor de moeda por extenso usa formatarSaldo.
     if (valor >= 1000000) {
         return (valor / 1000000)
             .toFixed(1)
-            .replace(".0", "") + "M";
+            .replace(".", ",")
+            .replace(",0", "") + "M";
     }
 
     if (valor >= 1000) {
         return (valor / 1000)
             .toFixed(1)
-            .replace(".0", "") + "K";
+            .replace(".", ",")
+            .replace(",0", "") + "K";
     }
 
     // abaixo de 1000 (ex.: preço dos boosters comuns, 300 a 500),
@@ -15229,7 +15157,7 @@ function formatarPreco(valor) {
 // grava a raridade (nome/cor/%/preço) de cada booster no próprio
 // objeto, a partir do tier base da coleção dele — fica disponível em
 // cards[i].raridade, cards[i].raridadeCor, cards[i].raridadeInfo
-// e cards[i].preco (valor aleatório dentro da faixa da raridade)
+// e cards[i].preco (preço fixo da raridade, ver sortearPreco)
 cards.forEach(function(booster) {
 
     const raridade = DEX.obterRaridadePorId(booster.raridadeId);
@@ -15256,8 +15184,28 @@ let saldoJogador = 2500;
 const coinsDisplay = document.getElementById("coinsValor");
 const btnSaldo = document.getElementById("btnSaldo");
 
+// AUDITORIA-LEVA1-V1 (M1): formatador UNICO de moedas do jogo —
+// inteiro pt-BR (482.294) em saldo, custo, ganho, reciclagem,
+// bonus e nick. Antes era en-US com centavos aqui e inteiro
+// pt-BR so no topo (patch MOEDAS-INTEIRAS), dois formatos no
+// mesmo jogo. So exibicao: saldoJogador/economia nao mudam.
 function formatarSaldo(valor) {
-    return valor.toLocaleString("en-US", { maximumFractionDigits: 2 });
+    const n = Number(valor);
+    if (!isFinite(n)) return "0";
+    return Math.trunc(n).toLocaleString("pt-BR", {
+        maximumFractionDigits: 0
+    });
+}
+
+// AUDITORIA-LEVA1-V1 (M7): log minimo pros catch criticos que
+// antes engoliam o erro sem rastro (sessao, coleta de renda,
+// save). So console, sem mudar comportamento nem mostrar nada
+// pro jogador; mensagem apenas, nunca token/dado da sessao.
+function dexLogErro(contexto, erro) {
+    try {
+        console.warn("[DEX] " + contexto + ":",
+            (erro && erro.message) ? erro.message : erro);
+    } catch (_) {}
 }
 
 function atualizarSaldo() {
@@ -15290,10 +15238,12 @@ atualizarSaldo();
 /* =====================================================================
    LOJA — PROGRESSÃO E UPGRADES
    -----------------------------------------------------------------------
-   Este é o ÚNICO lugar do jogo onde probabilidade/progressão é
-   calculada. A DEX (acima) é só banco de dados de cartas; o
-   SISTEMA DE BOOSTERS (mais abaixo) só LÊ o que a Loja calcula
-   aqui — ele nunca decide nada sozinho.
+   No CLIENTE (modo local), este é o único lugar onde
+   probabilidade/progressão é calculada. Logado, quem decide é
+   o servidor (RPC anti-cheat) e estes números só espelham a
+   regra pra tela — mexeu num lado, confira o outro. A DEX
+   (acima) é só banco de dados de cartas; o SISTEMA DE
+   BOOSTERS (mais abaixo) só LÊ o que a Loja calcula aqui.
 
    REGRA DE DESBLOQUEIO: no início, SÓ o booster comum aparece no
    carrossel. Os outros 8 tiers (incomum, rara, rara dupla, ilustração
@@ -16705,6 +16655,9 @@ function montarDex() {
         slot.style.setProperty("--rarity-color", raridade.cor);
         slot.dataset.raridade = raridade.nome;
         slot.dataset.tipo = tipo;
+        // AUDITORIA-FINAL-V1 (M3): numero no dataset pro clique
+        // delegado da grade (sem listener por slot)
+        slot.dataset.numero = numero;
 
         // dica visual de qual raridade/tipo é aquele número e
         // quanto ela gera por segundo (só quando estiver no
@@ -16812,18 +16765,9 @@ function montarDex() {
         num.textContent = rotulo;
         slot.appendChild(num);
 
-        // só cartas já possuídas podem ser escolhidas pro baralho
-        if (possui) {
-            slot.addEventListener("click", function(e) {
-                // se já tem um flip aberto, fecha e encerra
-                if (document.querySelector(".dex-flip-overlay")) {
-                    fecharFlip3D();
-                    return;
-                }
-                // abre o flip 3D — ao fechar, executa a seleção pro baralho
-                abrirFlip3D(slot, numero, imagemCarta, raridade, corTipo);
-            });
-        }
+        // AUDITORIA-FINAL-V1 (M3): sem listener por slot — o clique
+        // e delegado no #dexGrid (ver logo abaixo do glitter). So
+        // cartas possuidas abrem o flip, igual a antes.
 
         // os slots vão pro fragmento, não direto pro grid vivo —
         // o grid só recebe tudo de uma vez lá embaixo (evita
@@ -16941,6 +16885,27 @@ if (dexGridEl) {
         dexGlitterPendenteX = e.clientX;
         dexGlitterPendenteY = e.clientY;
         agendarGlitterDex();
+    });
+
+    // AUDITORIA-FINAL-V1 (M3): UM listener delegado pra grade
+    // inteira (antes: um por slot possuido, recriado a cada
+    // montarDex). Mesmo comportamento: bloqueada nao faz nada;
+    // possuida com flip aberto fecha; senao abre o flip 3D.
+    // abrirFlip3D/fecharFlip3D sao resolvidos na hora do clique,
+    // entao os wrappers dos patches seguem valendo.
+    dexGridEl.addEventListener("click", function(e) {
+        const slot = (e.target && e.target.closest)
+            ? e.target.closest(".dex-slot.owned") : null;
+        if (!slot || !dexGridEl.contains(slot)) return;
+        if (document.querySelector(".dex-flip-overlay")) {
+            fecharFlip3D();
+            return;
+        }
+        const numero = Number(slot.dataset.numero);
+        if (!numero) return;
+        abrirFlip3D(slot, numero, obterImagemCarta(numero),
+            obterRaridadePorNumero(numero),
+            obterCorTipoPorNumero(numero));
     });
 }
 
@@ -17981,6 +17946,9 @@ function gerarMoedasPassivas() {
 
 atualizarTaxaTotalBaralho();
 
+// AUDITORIA-FINAL-V1 (B9): renda passiva NAO pausa escondida de
+// proposito — o navegador ja estrangula o timer em aba oculta e a
+// conta e por tempo real; pausar mudaria arredondamento/economia.
 setInterval(gerarMoedasPassivas, 1000);
 
 
@@ -19215,8 +19183,9 @@ function abrirPacote(booster, numeros, opcoes) {
 
 
     // reseta as telas pro estado inicial (pacote fechado)
-    /* ABERTURA-FIX-IMG-V1: src="" inicial disparava erro e a classe
-       img-quebrada (opacity:0) nunca saía — arte sumia nas 2 metades */
+    /* ABERTURA-FIX-IMG-V1: src vazio inicial disparava erro e a
+       classe img-quebrada (opacity:0) nunca saía — arte sumia nas
+       2 metades. AUDITORIA-LEVA1-V1 (B4): as imgs nascem sem src. */
     ["pacoteFechadoImgBase","pacoteFechadoImgTopo"].forEach(function(id){
         var el=document.getElementById(id);
         el.classList.remove("img-quebrada");
@@ -19864,8 +19833,9 @@ function mostrarResumoPacote() {
    AUTH — SUPABASE (módulo isolado e removível)
    -----------------------------------------------------
    Integração real com Supabase Auth via GoTrue REST API
-   (fetch). Única exceção à regra "0 fetch" do projeto —
-   documentada em [[02 Arquitetura/Segurança]] e ADR-013.
+   (fetch). Não é a única chamada de rede do jogo: economia do
+   servidor, sync e os módulos sociais também falam com o
+   Supabase (fetch puro ou a lib oficial).
    Para remover depois: apagar este bloco, o HTML do
    #authOverlay, o CSS "AUTH SUPABASE" e a chamada
    authIniciar() no DOMContentLoaded.
@@ -19951,7 +19921,7 @@ function authSalvarSessao(dados) {
             dados.expires_at = Math.floor(Date.now() / 1000) + dados.expires_in;
         }
         localStorage.setItem(SESSAO_CHAVE, JSON.stringify(dados));
-    } catch (e) {}
+    } catch (e) { dexLogErro("salvar sessao", e); }
     authAgendarRenovacaoSessao();
 }
 
@@ -19967,7 +19937,7 @@ function authLimparSessao() {
     authCancelarRenovacaoSessao();
     try {
         localStorage.removeItem(SESSAO_CHAVE);
-    } catch (e) {}
+    } catch (e) { dexLogErro("limpar sessao", e); }
 }
 
 // ambiente de desenvolvimento local (arquivo aberto no PC ou
@@ -20165,13 +20135,14 @@ function authEntrarApp() {
     document.getElementById("authOverlay").classList.remove("active");
     authAtualizarMenu();
 
-    // O save online precisa terminar de ser reconciliado antes de Trocas
-    // tirar um snapshot da coleção local. Sem essa ordem, o modo de teste
-    // ou o estado padrão podia ser sincronizado primeiro e substituir a
-    // visão correta do jogador.
+    // O estado do servidor precisa terminar de ser reconciliado antes
+    // de Amigos/Trocas iniciarem. Sem essa ordem, o estado padrao/local
+    // podia ser lido primeiro e substituir a visao correta do jogador.
+    // AUDITORIA-M2M4-V1 (M2): sem sync antigo de fallback — logado, a
+    // unica fonte e o servidor; se ele falhar, fallback fechado.
     const reconciliarSave = window.DEX_SERVIDOR
         ? window.DEX_SERVIDOR.ligar()
-        : (window.DEX_SYNC ? window.DEX_SYNC.ligar() : Promise.resolve(false));
+        : Promise.resolve(false);
 
     reconciliarSave.finally(function() {
         // ganho offline local só deslogado/teste local; logado,
@@ -20190,6 +20161,8 @@ function abrirAuth() {
     // ao abrir pelo avatar: voltar faz sentido (secundário)
     const voltar = document.getElementById("authVoltar");
     if (voltar) voltar.style.display = "";
+    // AUDITORIA-M2M4-V1 (M4): guarda a origem pro retorno de foco
+    dexOverlayAberto(document.getElementById("authOverlay"), null);
     document.getElementById("authOverlay").classList.add("active");
     document.body.classList.add("autenticando");
     authAtualizarMenu();
@@ -20314,14 +20287,15 @@ function authPular() {
 
 function authSair() {
     authCancelarRenovacaoSessao();
-    // envia o save antes de desligar a sessão (melhor esforço)
-    if (window.DEX_SYNC) window.DEX_SYNC.desligar();
+    // AUDITORIA-M2M4-V1 (M2): desliga o servidor antes de limpar a
+    // sessao (coleta renda + preferencias, melhor esforco)
+    if (window.DEX_SERVIDOR) window.DEX_SERVIDOR.desligar();
     // marca offline e desliga o realtime/heartbeat de amigos
     if (window.DEX_AMIGOS) window.DEX_AMIGOS.parar();
     if (window.DEX_TROCAS) window.DEX_TROCAS.parar();
     const s = authLerSessao();
     if (s && s.access_token) {
-        authRequisicao("/auth/v1/logout", undefined, s.access_token).catch(function() {});
+        authRequisicao("/auth/v1/logout", undefined, s.access_token).catch(function(e) { dexLogErro("logout", e); });
     }
     authLimparSessao();
     authAtualizarMenu();
@@ -20347,8 +20321,8 @@ function authIniciar() {
             // O GoTrue NÃO manda o objeto `user` no hash do retorno
             // OAuth (só manda os tokens) — por isso é preciso buscar
             // o usuário separadamente antes de salvar a sessão,
-            // senão authUsuario()/authUsuarioId() ficam sempre null
-            // e o DEX_SYNC nunca consegue montar o payload.
+            // senao authUsuario()/authUsuarioId() ficam sempre null
+            // e amigos/trocas nunca sabem quem e o jogador.
             authRequisicaoGet("/auth/v1/user", sessao.access_token)
                 .then(function(usuario) {
                     if (usuario && usuario.id) {
@@ -20359,8 +20333,8 @@ function authIniciar() {
                 })
                 .catch(function() {
                     // mesmo sem o /user, guarda os tokens (permite
-                    // retry depois); mas sem `user` o sync não vai
-                    // funcionar até a próxima renovação de sessão
+                    // retry depois); sem `user` amigos/trocas nao
+                    // iniciam ate a proxima renovacao de sessao
                     authSalvarSessao(sessao);
                     authEntrarApp();
                 });
@@ -20403,29 +20377,153 @@ function authIniciar() {
 
 document.addEventListener("DOMContentLoaded", authIniciar);
 
-// tecla Esc fecha o overlay mais "interno" que estiver aberto
-// (flip 3D > pacote > carta ampliada > login > aviso) — equivale ao X
+/* =====================================================
+   AUDITORIA-M2M4-V1 (M4) — foco inicial/retorno + Esc
+   -----------------------------------------------------
+   Overlays estaticos (classe .active) sao observados um a
+   um (so o atributo class deles, nada de subtree): ao
+   abrir, guarda quem tinha o foco e foca o alvo seguro do
+   overlay; ao fechar, devolve o foco pra origem se ele
+   ficou dentro do overlay ou se perdeu. Alvo seguro =
+   fechar/cancelar, NUNCA confirmar (ex.: em Revisar troca
+   o foco vai pro X, nao pro CANCELAR TROCA, que cancela a
+   troca no servidor). Login nao ganha foco automatico na
+   abertura (abrirAuth ja foca o e-mail; na tela inicial
+   isso abriria o teclado do celular sozinho). A animacao
+   de troca e o flip 3D ficam fora de proposito: animacao
+   nao e interativa e o flip tem patches de animacao
+   aprovados — Esc ja fecha o flip, como antes.
+===================================================== */
+
+var dexFocoAnterior = {};
+
+function dexOverlayAberto(overlay, seletorFoco) {
+    if (!overlay || !overlay.id) return;
+    var atual = document.activeElement;
+    if (atual && atual !== document.body && !overlay.contains(atual)) {
+        dexFocoAnterior[overlay.id] = atual;
+    }
+    if (!seletorFoco) return;
+    if (atual && overlay.contains(atual)) return; // ja focado dentro
+    var alvo = overlay.querySelector(seletorFoco);
+    if (alvo && alvo.focus) {
+        try { alvo.focus({ preventScroll: true }); }
+        catch (e) { alvo.focus(); }
+    }
+}
+
+function dexOverlayFechado(overlay) {
+    if (!overlay || !overlay.id) return;
+    var anterior = dexFocoAnterior[overlay.id];
+    delete dexFocoAnterior[overlay.id];
+    var atual = document.activeElement;
+    var focoPerdido = !atual || atual === document.body
+        || overlay.contains(atual) || !document.contains(atual);
+    if (!focoPerdido) return;
+    if (anterior && document.contains(anterior) && anterior.focus) {
+        try { anterior.focus({ preventScroll: true }); }
+        catch (e) { /* origem sumiu: foco fica onde esta */ }
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    var alvos = {
+        pacoteOverlay: ".pacote-fechar",
+        holoOverlay: ".holo-fechar",
+        eventoOverlay: ".evento-botao",
+        authOverlay: null,
+        tutorialOverlay: ".melhoria-fechar",
+        conquistasOverlay: ".melhoria-fechar",
+        reciclarOverlay: ".melhoria-btn-secundario",
+        trocaModalOverlay: "#trocaModalFechar",
+        trocaEnvioConfirmOverlay: "#trocaEnvioConfirmCancelarBtn",
+        trocaConfirmModalOverlay: "#trocaConfirmModalFechar"
+    };
+    var estado = {};
+    var observer = new MutationObserver(function(mutacoes) {
+        mutacoes.forEach(function(mutacao) {
+            var overlay = mutacao.target;
+            var ativo = overlay.classList.contains("active");
+            if (estado[overlay.id] === ativo) return;
+            estado[overlay.id] = ativo;
+            if (ativo) dexOverlayAberto(overlay, alvos[overlay.id]);
+            else dexOverlayFechado(overlay);
+        });
+    });
+    Object.keys(alvos).forEach(function(id) {
+        var overlay = document.getElementById(id);
+        if (!overlay) return;
+        // ja aberto no load (login inicial): registra sem roubar foco
+        estado[id] = overlay.classList.contains("active");
+        observer.observe(overlay, {
+            attributes: true, attributeFilter: ["class"]
+        });
+    });
+});
+
+// Esc fecha so o overlay do topo, na ordem visual (z-index/fluxo):
+// confirmacao de evolucao > editor de perfil > flip > carta ampliada
+// > pacote > aviso > tutorial/conquistas/reciclar > login (so se
+// der pra voltar). Trocas e gavetas tem handler proprio e so recebem
+// o Esc se nada daqui consumiu (stopImmediatePropagation).
+// Antes este handler citava uma funcao interna do modulo de trocas
+// e quebrava com ReferenceError em todo Esc sem flip aberto.
 document.addEventListener("keydown", function(evento) {
-    if (evento.key !== "Escape") {
+    if (evento.key !== "Escape") return;
+    function consumiu() {
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+    }
+    // animacao de troca rodando: Esc nao fecha nada por baixo dela
+    var anim = document.getElementById("trocaAnimOverlay");
+    if (anim && anim.classList.contains("active")) { consumiu(); return; }
+    var evolucao = document.getElementById("evolucaoConfirmOverlay");
+    if (evolucao) {
+        consumiu();
+        var cancelar = evolucao.querySelector("#cancelarEvolucaoBtn");
+        if (cancelar) cancelar.click();
+        return;
+    }
+    if (document.getElementById("editorPerfilOverlay")) {
+        consumiu();
+        fecharEditorPerfil(true);
         return;
     }
     if (document.querySelector(".dex-flip-overlay")) {
+        consumiu();
         fecharFlip3D();
         return;
     }
-    const overlays = [
-        { id: "trocaEnvioConfirmOverlay", fechar: fecharConfirmacaoNovaTroca },
-        { id: "pacoteOverlay", fechar: fecharPacoteOverlay },
+    var overlays = [
         { id: "holoOverlay", fechar: fecharHolo },
-        { id: "authOverlay", fechar: fecharAuth },
+        { id: "pacoteOverlay", fechar: fecharPacoteOverlay },
         { id: "eventoOverlay", fechar: fecharEvento }
     ];
-    for (const item of overlays) {
-        const overlay = document.getElementById(item.id);
+    for (var i = 0; i < overlays.length; i++) {
+        var overlay = document.getElementById(overlays[i].id);
         if (overlay && overlay.classList.contains("active")) {
-            item.fechar();
+            consumiu();
+            overlays[i].fechar();
             return;
         }
+    }
+    var melhoria = document.querySelector(".melhoria-overlay.active");
+    if (melhoria) {
+        consumiu();
+        if (melhoria.id === "tutorialOverlay") {
+            // senao o tutorial automatico reabre em 2s
+            try { localStorage.setItem("dex_tutorial_visto", "1"); }
+            catch (e) {}
+        }
+        melhoria.classList.remove("active");
+        return;
+    }
+    var auth = document.getElementById("authOverlay");
+    if (auth && auth.classList.contains("active")) {
+        consumiu();
+        // login obrigatorio (sem sessao) nao fecha no Esc: fechar
+        // esconderia o login e deixaria o app bloqueado sem saida
+        if (authSessaoValida() || authPularAtivo()) fecharAuth();
     }
 });
 
@@ -20457,208 +20555,77 @@ function trocarAuth(tipo) {
 }
 
 /* =====================================================
-   SYNC — SUPABASE (save online, módulo isolado e removível)
+   ESTADO DO SERVIDOR — aplicacao sanitizada
    -----------------------------------------------------
-   Sincroniza o save do jogo (localStorage) com a tabela
-   `jogador_saves` do Supabase quando há sessão válida.
-   Offline-first: o localStorage continua sendo a fonte
-   imediata (comportamento atual preservado); o banco
-   guarda uma cópia por usuário (cross-device).
-   Estrutura do banco: ver `Supabase/SAVE.md`.
-   Para remover depois: apagar este bloco e as chamadas
-   DEX_SYNC.* em authEntrarApp, authSair e Persistencia.salvar.
+   AUDITORIA-M2M4-V1 (M2): o modulo de sync antigo foi
+   removido inteiro (ele ja nao lia nem gravava nada desde
+   o fallback fechado; era superficie morta que um patch
+   futuro podia reativar sem querer). A unica parte viva
+   era esta sanitizacao, que o DEX_SERVIDOR reaproveita
+   pra aplicar o estado oficial vindo das RPCs — ela fica,
+   com o corpo identico.
 ===================================================== */
 
-var DEX_SYNC = (function() {
-
-    const TABELA = "jogador_saves";
-    const URL_REST = SUPABASE_URL + "/rest/v1/" + TABELA;
-    let agendado = null;
-
-    // FALLBACK-FECHADO-V1: o sync antigo (jogador_saves) nao le nem
-    // grava mais nada. Logado, a fonte da verdade e dex_estado via
-    // RPC; se a RPC falhar, o jogo espera reconectar em vez de cair
-    // pra economia local. aplicar() segue existindo porque o modulo
-    // do servidor reaproveita a sanitizacao dele.
-    function ativo() {
-        return false;
+// aplica o estado oficial vindo do servidor no jogo (sanitizado:
+// saldo/niveis/cartas/deck validados um a um antes de entrar)
+function aplicarEstadoSanitizado(dados) {
+    if (!dados || typeof dados !== "object") return false;
+    if (typeof dados.saldo === "number" && isFinite(dados.saldo) && dados.saldo >= 0) {
+        saldoJogador = dados.saldo;
     }
-
-    // headers do PostgREST com o token do usuário (RLS decide)
-    function headers(token) {
-        const h = {
-            "apikey": SUPABASE_ANON_KEY,
-            "Content-Type": "application/json",
-            "Prefer": "resolution=merge-duplicates,return=representation"
-        };
-        h["Authorization"] = "Bearer " + (token || SUPABASE_ANON_KEY);
-        return h;
-    }
-
-    // monta o payload do save com o user_id do autenticado
-    function montarPayload() {
-        const uid = authUsuarioId();
-        if (!uid) return null;
-        return {
-            user_id: uid,
-            versao: Persistencia.VERSAO,
-            saldo: saldoJogador,
-            niveis: LOJA_ESTADO.niveis,
-            possuidas: DEX_POSSUIDAS,
-            deck: deckCartas,
-            copias: DEX_COPIAS,
-            niveisCartas: DEX_NIVEIS,
-            conta: estadoContaParaSalvar(),
-            identidade: estadoIdentidadeParaSalvar(),
-            mudancasNickRestantes: mudancasNickRestantes
-        };
-    }
-
-    // aplica um save vindo do banco no estado do jogo (sanitizado)
-    function aplicar(dados) {
-        if (!dados || typeof dados !== "object") return false;
-        if (typeof dados.saldo === "number" && isFinite(dados.saldo) && dados.saldo >= 0) {
-            saldoJogador = dados.saldo;
-        }
-        if (dados.niveis && typeof dados.niveis === "object") {
-            LOJA.listarTiersIds().forEach(function(id) {
-                const cfg = LOJA.obterConfigTier(id);
-                const v = dados.niveis[id];
-                if (Number.isInteger(v) && v >= 0 && v <= cfg.nivelMax) {
-                    LOJA_ESTADO.niveis[id] = v;
-                }
-            });
-        }
-        if (Array.isArray(dados.possuidas)) {
-            DEX_POSSUIDAS.length = 0;
-            dados.possuidas.forEach(function(n) {
-                if (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL) DEX_POSSUIDAS.push(n);
-            });
-        }
-        if (Array.isArray(dados.deck)) {
-            for (let i = 0; i < 3; i++) {
-                const n = dados.deck[i];
-                deckCartas[i] = (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL) ? n : null;
+    if (dados.niveis && typeof dados.niveis === "object") {
+        LOJA.listarTiersIds().forEach(function(id) {
+            const cfg = LOJA.obterConfigTier(id);
+            const v = dados.niveis[id];
+            if (Number.isInteger(v) && v >= 0 && v <= cfg.nivelMax) {
+                LOJA_ESTADO.niveis[id] = v;
             }
-            // mesma regra do save local: sem carta repetida entre slots
-            limparDuplicatasDoDeck(deckCartas);
-        }
-        if (dados.copias && typeof dados.copias === "object") {
-            for (const chave in dados.copias) {
-                const n = Number(chave);
-                const q = dados.copias[chave];
-                if (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL &&
-                    typeof q === "number" && isFinite(q) && q >= 0) {
-                    DEX_COPIAS[n] = q;
-                }
-            }
-        }
-        if (dados.niveisCartas && typeof dados.niveisCartas === "object") {
-            for (const chave in dados.niveisCartas) {
-                const n = Number(chave);
-                const v = dados.niveisCartas[chave];
-                if (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL &&
-                    Number.isInteger(v) && v >= 1 && v <= NIVEL_MAX_CARTA) {
-                    DEX_NIVEIS[n] = v;
-                }
-            }
-        }
-        aplicarEstadoConta(dados.conta);
-        aplicarEstadoIdentidade(dados.identidade);
-        aplicarMudancasNick(dados.mudancasNickRestantes);
-        montarDex();
-        renderizarLoja();
-        atualizarSaldo();
-        atualizarTaxaTotalBaralho();
-        Persistencia.salvar();
-        return true;
-    }
-
-    // grava o save atual no banco (upsert por user_id)
-    function push() {
-        // com anti-cheat ativo o cliente NÃO grava economia no
-        // banco: só baralho + identidade, validados na RPC
-        if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
-            return window.DEX_SERVIDOR.salvarPreferencias();
-        }
-        if (!ativo()) return Promise.resolve(false);
-        const corpo = montarPayload();
-        if (!corpo) return Promise.resolve(false);
-        const s = authLerSessao();
-        return fetch(URL_REST + "?on_conflict=user_id", {
-            method: "POST",
-            headers: headers(s && s.access_token),
-            body: JSON.stringify(corpo)
-        }).then(function(res) {
-            return res.ok;
-        }).catch(function() {
-            return false;
         });
     }
-
-    // puxa o save do usuário do banco; true se encontrou e aplicou
-    function pull() {
-        if (!ativo()) return Promise.resolve(false);
-        const uid = authUsuarioId();
-        if (!uid) return Promise.resolve(false);
-        const s = authLerSessao();
-        return fetch(URL_REST + "?user_id=eq." + encodeURIComponent(uid) + "&select=*&limit=1", {
-            method: "GET",
-            headers: headers(s && s.access_token)
-        }).then(function(res) {
-            return res.json().catch(function() { return []; });
-        }).then(function(linhas) {
-            if (Array.isArray(linhas) && linhas.length && linhas[0]) {
-                return aplicar(linhas[0]);
-            }
-            return false;
-        }).catch(function() {
-            return false;
+    if (Array.isArray(dados.possuidas)) {
+        DEX_POSSUIDAS.length = 0;
+        dados.possuidas.forEach(function(n) {
+            if (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL) DEX_POSSUIDAS.push(n);
         });
     }
-
-    // ao entrar (login): reconcilia — se há save no banco aplica; senão envia o local.
-    // Retorna a Promise para que módulos dependentes (como Trocas) só iniciem
-    // depois que o save do jogador já tiver sido reconciliado.
-    function ligar() {
-        if (!ativo()) return Promise.resolve(false);
-        return pull().then(function(achou) {
-            if (!achou) {
-                return push().then(function() { return false; });
+    if (Array.isArray(dados.deck)) {
+        for (let i = 0; i < 3; i++) {
+            const n = dados.deck[i];
+            deckCartas[i] = (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL) ? n : null;
+        }
+        // mesma regra do save local: sem carta repetida entre slots
+        limparDuplicatasDoDeck(deckCartas);
+    }
+    if (dados.copias && typeof dados.copias === "object") {
+        for (const chave in dados.copias) {
+            const n = Number(chave);
+            const q = dados.copias[chave];
+            if (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL &&
+                typeof q === "number" && isFinite(q) && q >= 0) {
+                DEX_COPIAS[n] = q;
             }
-            return true;
-        }).catch(function() {
-            return false;
-        });
-    }
-
-    // ao sair (logout): envia o save atual e para de sincronizar
-    function desligar() {
-        if (agendado) {
-            clearTimeout(agendado);
-            agendado = null;
-        }
-        // sempre desliga o servidor (para retry/banner), mesmo
-        // bloqueado sem conexao; push do sync antigo nao roda mais
-        if (window.DEX_SERVIDOR) {
-            window.DEX_SERVIDOR.desligar();
-            return;
         }
     }
-
-    // debounce: chamado pelo Persistencia.salvar(); grava no banco no máx. 1x/2s
-    function agendar() {
-        if (!ativo()) return;
-        if (agendado) return;
-        agendado = setTimeout(function() {
-            agendado = null;
-            push();
-        }, 2000);
+    if (dados.niveisCartas && typeof dados.niveisCartas === "object") {
+        for (const chave in dados.niveisCartas) {
+            const n = Number(chave);
+            const v = dados.niveisCartas[chave];
+            if (Number.isInteger(n) && n >= 1 && n <= DEX_TOTAL &&
+                Number.isInteger(v) && v >= 1 && v <= NIVEL_MAX_CARTA) {
+                DEX_NIVEIS[n] = v;
+            }
+        }
     }
-
-    return { ligar: ligar, desligar: desligar, agendar: agendar, push: push, pull: pull, aplicar: aplicar };
-})();
-
+    aplicarEstadoConta(dados.conta);
+    aplicarEstadoIdentidade(dados.identidade);
+    aplicarMudancasNick(dados.mudancasNickRestantes);
+    montarDex();
+    renderizarLoja();
+    atualizarSaldo();
+    atualizarTaxaTotalBaralho();
+    Persistencia.salvar();
+    return true;
+}
 
 
 /* =====================================================
@@ -20846,11 +20813,11 @@ var DEX_SERVIDOR = (function() {
             });
     }
 
-    // aplica o estado oficial vindo do servidor (mesma sanitização
-    // do sync antigo) + redesenha os slots do baralho
+    // aplica o estado oficial vindo do servidor (sanitizado) +
+    // redesenha os slots do baralho
     function aplicarEstado(estado) {
         if (!estado) return;
-        if (window.DEX_SYNC) window.DEX_SYNC.aplicar(estado);
+        aplicarEstadoSanitizado(estado);
         for (let i = 0; i < 3; i++) {
             if (deckCartas[i]) renderizarSlotBaralho(i, deckCartas[i]);
             else removerCartaDoSlot(i);
@@ -20934,6 +20901,9 @@ var DEX_SERVIDOR = (function() {
 
             // coleta a renda no servidor a cada 20s; entre coletas
             // o saldo na tela é só estimativa local
+            // AUDITORIA-FINAL-V1 (B9): NAO pausar escondido — coleta
+            // com mais de 300s rende 50% no servidor (regra do SQL);
+            // pausar em aba oculta cortaria a renda pela metade.
             if (timerColeta) clearInterval(timerColeta);
             timerColeta = setInterval(function() {
                 if (!ativo()) return;
@@ -20942,7 +20912,7 @@ var DEX_SERVIDOR = (function() {
                         saldoJogador = r.saldo;
                         atualizarSaldo();
                     }
-                }).catch(function() {});
+                }).catch(function(e) { dexLogErro("coletar renda", e); });
             }, 20000);
 
             return true;
@@ -20974,7 +20944,7 @@ var DEX_SERVIDOR = (function() {
         if (sessao && sessao.access_token && servidorOk) {
             // melhor esforço: coleta a renda e grava preferências
             // antes de a sessão cair
-            rpc("coletar_renda").catch(function() {});
+            rpc("coletar_renda").catch(function(e) { dexLogErro("coletar renda ao desligar", e); });
             salvarPreferencias();
         }
         servidorOk = null;
@@ -21492,11 +21462,21 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     atualizarBotaoReciclar();
-    setInterval(atualizarBotaoReciclar, 5000);
+    // AUDITORIA-FINAL-V1 (B9): botao e so texto de UI — nao acorda
+    // em aba escondida e atualiza na hora ao voltar pra ela
+    setInterval(function() {
+        if (!document.hidden) atualizarBotaoReciclar();
+    }, 5000);
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) atualizarBotaoReciclar();
+    });
 
     // tutorial automático só pra quem está começando do zero
     let tentativasTutorial = 0;
     const timerTutorial = setInterval(function() {
+        // AUDITORIA-FINAL-V1 (B9): nao conta nem abre escondido;
+        // o tutorial espera a aba ficar visivel
+        if (document.hidden) return;
         tentativasTutorial++;
         let visto = false;
         try { visto = localStorage.getItem("dex_tutorial_visto") === "1"; } catch (e) {}
@@ -21517,11 +21497,7 @@ document.addEventListener("DOMContentLoaded", function() {
         const digitando = alvo && (alvo.tagName === "INPUT"
             || alvo.tagName === "TEXTAREA" || alvo.isContentEditable);
         if (digitando) return;
-        if (evento.key === "Escape") {
-            document.querySelectorAll(".melhoria-overlay.active")
-                .forEach(function(o) { o.classList.remove("active"); });
-            return;
-        }
+        // Esc: handler global AUDITORIA-M2M4-V1 (fecha so o do topo)
         if (document.body.classList.contains("autenticando")) return;
         const paginas = ["inicio", "booster", "dex", "perfil", "loja", "trocas"];
         const indice = ["1", "2", "3", "4", "5", "6"].indexOf(evento.key);
@@ -22293,48 +22269,27 @@ document.addEventListener("DOMContentLoaded", function() {
 
 
 /* =====================================================
-   AMIGOS — SUPABASE (sistema completo, módulo isolado e removível)
+   SOCIAL — nucleo compartilhado de AMIGOS e TROCAS
+   (AUDITORIA-FINAL-V1, A2)
    -----------------------------------------------------
-   Sistema real de amizades usando o Supabase como banco: busca de
-   jogadores por apelido, pedidos de amizade (enviar/aceitar/
-   recusar/cancelar), lista de amigos e status online em tempo
-   real. Toda a lógica de validação (duplicidade, auto-convite,
-   permissões) mora no banco (triggers + funções RPC) — este
-   módulo só chama as funções RPC e re-renderiza a UI.
+   Antes cada modulo tinha seu proprio cliente supabase-js,
+   sua flag de sessao e copias identicas dos helpers (17
+   funcoes duplicadas). Agora: UM cliente, UMA sessao
+   sincronizada (single-flight) e helpers unicos. Os canais
+   realtime seguem separados (amigos-<uid> / trocas-<uid>,
+   assinaturas proprias de cada modulo) sobre o mesmo socket.
 
-   Usa o cliente oficial @supabase/supabase-js (carregado via CDN
-   só para este módulo — ver a tag <script> logo acima da abertura
-   do <script> principal) porque o Supabase Realtime (Postgres
-   Changes) exige o protocolo de canais/websocket do Supabase, que
-   não é viável reimplementar à mão com fetch puro como o resto do
-   projeto faz. A sessão usada é sempre a mesma sessão do módulo
-   AUTH (GoTrue) — aqui só repassamos o access_token pro
-   supabase-js autenticar as chamadas.
-
-   Estrutura completa do banco (tabelas, policies, triggers,
-   funções): ver `Supabase/AMIGOS.md` / `supabase_amigos.sql`.
-
-   Para remover depois: apagar este bloco inteiro, a tag <script>
-   do supabase-js, o HTML das páginas #amigos/#perfil (conteúdo
-   novo) e as chamadas DEX_AMIGOS.* em authEntrarApp/authSair/
-   trocarPagina.
+   A sessao e a do modulo AUTH (GoTrue): autenticar() repassa
+   o access_token pro supabase-js. Se o token mudou (renovacao
+   jogando, CRITICOS-V1), re-sincroniza — antes a flag booleana
+   nunca percebia a troca e o social ficava com token vencido.
 ===================================================== */
 
-var DEX_AMIGOS = (function() {
+var DEX_SOCIAL = (function() {
 
     let cliente = null;
-    let sessaoSincronizada = false;
-    let canalRealtime = null;
-    let heartbeatId = null;
-    let buscaDebounceId = null;
-    let abaAtual = "meus";
-
-    let cacheAmigos = [];
-    let cacheRecebidos = [];
-    let cacheEnviados = [];
-    let cacheMeuPerfil = null;
-
-    /* ---------------- cliente / sessão ---------------- */
+    let tokenSincronizado = null;
+    let sincronizando = null; // { token, promessa } single-flight
 
     function obterCliente() {
         if (cliente) return cliente;
@@ -22347,41 +22302,67 @@ var DEX_AMIGOS = (function() {
         return cliente;
     }
 
-    // garante que o supabase-js está autenticado com a MESMA sessão
-    // do módulo AUTH (GoTrue) antes de qualquer chamada
     function autenticar() {
         const sup = obterCliente();
         if (!sup) return Promise.resolve(null);
         if (!authSessaoValida()) {
-            sessaoSincronizada = false;
+            tokenSincronizado = null;
             return Promise.resolve(null);
         }
         const sessao = authLerSessao();
         if (!sessao || !sessao.access_token) return Promise.resolve(null);
-        if (sessaoSincronizada) return Promise.resolve(sup);
-        return sup.auth.setSession({
+        if (tokenSincronizado === sessao.access_token) {
+            return Promise.resolve(sup);
+        }
+        if (sincronizando && sincronizando.token === sessao.access_token) {
+            return sincronizando.promessa;
+        }
+        const token = sessao.access_token;
+        const promessa = sup.auth.setSession({
             access_token: sessao.access_token,
             refresh_token: sessao.refresh_token
         }).then(function() {
-            sessaoSincronizada = true;
+            // so marca se a sessao atual ainda e esta (logout no
+            // meio do caminho nao pode ressuscitar o token)
+            const atual = authLerSessao();
+            if (atual && atual.access_token === token) {
+                tokenSincronizado = token;
+                // canal realtime ja aberto passa a usar o token novo
+                try {
+                    if (sup.realtime
+                            && typeof sup.realtime.setAuth === "function") {
+                        sup.realtime.setAuth(token);
+                    }
+                } catch (e) {}
+            }
             return sup;
         }).catch(function() {
             return null;
+        }).then(function(resultado) {
+            if (sincronizando && sincronizando.token === token) {
+                sincronizando = null;
+            }
+            return resultado;
         });
+        sincronizando = { token: token, promessa: promessa };
+        return promessa;
+    }
+
+    // logout: proxima autenticacao re-sincroniza do zero
+    function esquecerSessao() {
+        tokenSincronizado = null;
+        sincronizando = null;
     }
 
     function rpc(nome, params, singular) {
         return autenticar().then(function(sup) {
             if (!sup) return Promise.reject(new Error("Sem sessão"));
             const consulta = sup.rpc(nome, params || {});
-            // FUNÇÕES QUE RETORNAM UMA ÚNICA LINHA (ex.: "returns public.perfis",
-            // "returns public.friend_requests") — sem o .single() o PostgREST
-            // devolve um ARRAY com 1 item (é assim que toda função de retorno
-            // composto é executada: "SELECT * FROM funcao()"), e o código que
-            // lê "dados.nickname" direto num array recebe "undefined". Esse
-            // era o motivo real do bug do "@NULL"/"@undefined" ao salvar o
-            // apelido: o UPDATE no banco funcionava certinho, mas o objeto
-            // que voltava pro front-end era [ {...} ] e não {...}.
+            // FUNÇÕES QUE RETORNAM UMA ÚNICA LINHA (ex.: "returns
+            // public.perfis") — sem o .single() o PostgREST devolve
+            // um ARRAY com 1 item e "dados.nickname" vira undefined
+            // (era o bug do "@NULL" ao salvar o apelido). Trocas
+            // devolve jsonb direto e nao passa singular.
             return singular ? consulta.single() : consulta;
         }).then(function(res) {
             if (res.error) throw res.error;
@@ -22396,8 +22377,7 @@ var DEX_AMIGOS = (function() {
     }
 
     // ---------------- helpers de nickname seguro ----------------
-    // nunca deixa "null"/"undefined"/vazio vazar pra tela como texto —
-    // usado em TODO lugar que exibe apelido (perfil, amigos, pedidos, busca)
+    // nunca deixa "null"/"undefined"/vazio vazar pra tela como texto
     function nicknameValido(valor) {
         if (typeof valor !== "string") return null;
         const limpo = valor.trim();
@@ -22411,8 +22391,7 @@ var DEX_AMIGOS = (function() {
         return nicknameValido(perfil && perfil.nickname);
     }
 
-    // "@fulano" com fallback seguro pra quando o perfil ainda não tem
-    // (ou tem um) apelido inválido — nunca retorna "@null"/"@undefined"
+    // "@fulano" com fallback seguro — nunca "@null"/"@undefined"
     function exibirArroba(perfil) {
         const n = nicknameDoPerfil(perfil);
         return n ? ("@" + n) : "@sem-apelido";
@@ -22424,6 +22403,111 @@ var DEX_AMIGOS = (function() {
         if (nome && nome.toLowerCase() !== "null" && nome.toLowerCase() !== "undefined") return nome;
         return nicknameDoPerfil(perfil) || "Jogador";
     }
+
+    function montarAvatar(perfil) {
+        const wrap = document.createElement("span");
+        wrap.className = "amigo-avatar";
+        if (perfil && perfil.avatar_url) {
+            const img = document.createElement("img");
+            img.src = perfil.avatar_url;
+            img.alt = nicknameDoPerfil(perfil) || "";
+            wrap.appendChild(img);
+        } else {
+            const n = nicknameDoPerfil(perfil);
+            wrap.textContent = n ? n.charAt(0).toUpperCase() : "?";
+        }
+        return wrap;
+    }
+
+    // ---------------- realtime (canal por modulo) ----------------
+    // assinaturas: [[filtroPostgresChanges, handler], ...]
+    function abrirCanal(nome, assinaturas) {
+        const sup = obterCliente();
+        if (!sup) return null;
+        let canal = sup.channel(nome);
+        assinaturas.forEach(function(assinatura) {
+            canal = canal.on("postgres_changes", assinatura[0], assinatura[1]);
+        });
+        canal.subscribe();
+        return canal;
+    }
+
+    function fecharCanal(canal) {
+        if (canal && cliente) cliente.removeChannel(canal);
+    }
+
+    return {
+        obterCliente: obterCliente,
+        autenticar: autenticar,
+        esquecerSessao: esquecerSessao,
+        rpc: rpc,
+        erroTexto: erroTexto,
+        nicknameValido: nicknameValido,
+        nicknameDoPerfil: nicknameDoPerfil,
+        exibirArroba: exibirArroba,
+        nomeDoPerfil: nomeDoPerfil,
+        montarAvatar: montarAvatar,
+        abrirCanal: abrirCanal,
+        fecharCanal: fecharCanal
+    };
+
+})();
+
+window.DEX_SOCIAL = DEX_SOCIAL;
+
+/* =====================================================
+   AMIGOS — SUPABASE (sistema completo, módulo isolado e removível)
+   -----------------------------------------------------
+   Sistema real de amizades usando o Supabase como banco: busca de
+   jogadores por apelido, pedidos de amizade (enviar/aceitar/
+   recusar/cancelar), lista de amigos e status online em tempo
+   real. Toda a lógica de validação (duplicidade, auto-convite,
+   permissões) mora no banco (triggers + funções RPC) — este
+   módulo só chama as funções RPC e re-renderiza a UI.
+
+   Usa o cliente oficial @supabase/supabase-js (carregado via CDN
+   — ver a tag <script> logo acima da abertura do <script>
+   principal) pelo nucleo compartilhado DEX_SOCIAL logo acima
+   (AUDITORIA-FINAL-V1 A2), porque o Supabase Realtime (Postgres
+   Changes) exige o protocolo de canais/websocket do Supabase, que
+   não é viável reimplementar à mão com fetch puro como o resto do
+   projeto faz. A sessão usada é sempre a mesma sessão do módulo
+   AUTH (GoTrue) — o nucleo repassa o access_token pro
+   supabase-js autenticar as chamadas.
+
+   Estrutura completa do banco (tabelas, policies, triggers,
+   funções): ver `Supabase/AMIGOS.md` / `supabase_amigos.sql`.
+
+   Para remover depois: apagar este bloco inteiro, a tag <script>
+   do supabase-js, o HTML das páginas #amigos/#perfil (conteúdo
+   novo) e as chamadas DEX_AMIGOS.* em authEntrarApp/authSair/
+   trocarPagina.
+===================================================== */
+
+var DEX_AMIGOS = (function() {
+
+    let canalRealtime = null;
+    let heartbeatId = null;
+    let buscaDebounceId = null;
+    let abaAtual = "meus";
+
+    let cacheAmigos = [];
+    let cacheRecebidos = [];
+    let cacheEnviados = [];
+    let cacheMeuPerfil = null;
+
+    /* ---------------- cliente / sessão / helpers ----------------
+       AUDITORIA-FINAL-V1 (A2): nucleo compartilhado DEX_SOCIAL;
+       aqui ficam so os nomes locais que o resto do modulo usa */
+    const obterCliente = DEX_SOCIAL.obterCliente;
+    const autenticar = DEX_SOCIAL.autenticar;
+    const rpc = DEX_SOCIAL.rpc;
+    const erroTexto = DEX_SOCIAL.erroTexto;
+    const nicknameValido = DEX_SOCIAL.nicknameValido;
+    const nicknameDoPerfil = DEX_SOCIAL.nicknameDoPerfil;
+    const exibirArroba = DEX_SOCIAL.exibirArroba;
+    const nomeDoPerfil = DEX_SOCIAL.nomeDoPerfil;
+    const montarAvatar = DEX_SOCIAL.montarAvatar;
 
     /* ---------------- ações (RPC) ---------------- */
 
@@ -22517,20 +22601,7 @@ var DEX_AMIGOS = (function() {
         return "Visto por último: há " + d + "d";
     }
 
-    function montarAvatar(perfil) {
-        const wrap = document.createElement("span");
-        wrap.className = "amigo-avatar";
-        if (perfil.avatar_url) {
-            const img = document.createElement("img");
-            img.src = perfil.avatar_url;
-            img.alt = nicknameDoPerfil(perfil) || "";
-            wrap.appendChild(img);
-        } else {
-            const n = nicknameDoPerfil(perfil);
-            wrap.textContent = n ? n.charAt(0).toUpperCase() : "?";
-        }
-        return wrap;
-    }
+    /* montarAvatar: DEX_SOCIAL (AUDITORIA-FINAL-V1 A2) */
 
     /* ---------------- render: MEUS AMIGOS ---------------- */
 
@@ -22893,49 +22964,33 @@ var DEX_AMIGOS = (function() {
 
     function ligarRealtime(uid) {
         desligarRealtime();
-        const sup = obterCliente();
-        if (!sup) return;
-
-        canalRealtime = sup.channel("amigos-" + uid)
-            .on("postgres_changes", {
-                event: "*", schema: "public", table: "friend_requests",
-                filter: "receiver_id=eq." + uid
-            }, function() {
-                atualizarRecebidos();
-            })
-            .on("postgres_changes", {
-                event: "*", schema: "public", table: "friend_requests",
-                filter: "sender_id=eq." + uid
-            }, function() {
-                atualizarEnviados();
-                atualizarAmigos();
-            })
-            .on("postgres_changes", {
-                event: "*", schema: "public", table: "friendships",
-                filter: "user_id=eq." + uid
-            }, function() {
-                atualizarAmigos();
-            })
-            .on("postgres_changes", {
-                event: "UPDATE", schema: "public", table: "perfis"
-            }, function(payload) {
-                // status online de um amigo/pedido mudou — só re-renderiza
-                // se o perfil afetado estiver numa das listas em cache
-                const alvo = payload.new;
-                if (!alvo) return;
-                const afeta = cacheAmigos.some(function(a) { return a.user_id === alvo.user_id; })
-                    || cacheRecebidos.some(function(a) { return a.sender_id === alvo.user_id; });
-                if (afeta) {
-                    atualizarAmigos();
-                }
-            })
-            .subscribe();
+        // AUDITORIA-FINAL-V1 (A2): canal no cliente compartilhado,
+        // mesmas assinaturas/handlers de antes
+        canalRealtime = DEX_SOCIAL.abrirCanal("amigos-" + uid, [
+            [{ event: "*", schema: "public", table: "friend_requests",
+               filter: "receiver_id=eq." + uid },
+             function() { atualizarRecebidos(); }],
+            [{ event: "*", schema: "public", table: "friend_requests",
+               filter: "sender_id=eq." + uid },
+             function() { atualizarEnviados(); atualizarAmigos(); }],
+            [{ event: "*", schema: "public", table: "friendships",
+               filter: "user_id=eq." + uid },
+             function() { atualizarAmigos(); }],
+            [{ event: "UPDATE", schema: "public", table: "perfis" },
+             function(payload) {
+                 // status online de um amigo/pedido mudou — só
+                 // re-renderiza se o perfil estiver nas listas
+                 const alvo = payload.new;
+                 if (!alvo) return;
+                 const afeta = cacheAmigos.some(function(a) { return a.user_id === alvo.user_id; })
+                     || cacheRecebidos.some(function(a) { return a.sender_id === alvo.user_id; });
+                 if (afeta) atualizarAmigos();
+             }]
+        ]);
     }
 
     function desligarRealtime() {
-        if (canalRealtime && cliente) {
-            cliente.removeChannel(canalRealtime);
-        }
+        DEX_SOCIAL.fecharCanal(canalRealtime);
         canalRealtime = null;
     }
 
@@ -22992,7 +23047,7 @@ var DEX_AMIGOS = (function() {
         marcarOffline();
         desligarRealtime();
         pararHeartbeat();
-        sessaoSincronizada = false;
+        DEX_SOCIAL.esquecerSessao(); // AUDITORIA-FINAL-V1 (A2)
         cacheAmigos = [];
         cacheRecebidos = [];
         cacheEnviados = [];
@@ -23087,27 +23142,24 @@ window.DEX_AMIGOS = DEX_AMIGOS;
 /* =====================================================
    TROCAS — troca de cartas entre amigos (Supabase + Realtime)
    -----------------------------------------------------
-   Módulo isolado, no mesmo espírito do DEX_AMIGOS e do DEX_SYNC:
-   usa a MESMA sessão do módulo AUTH (GoTrue), mas mantém seu
-   próprio client supabase-js, cache e canal realtime.
+   Modulo isolado, no mesmo espirito do DEX_AMIGOS: usa a MESMA
+   sessao do modulo AUTH (GoTrue) pelo nucleo compartilhado
+   DEX_SOCIAL (AUDITORIA-FINAL-V1 A2: um cliente pros dois),
+   com cache e canal realtime proprios.
 
-   A "coleção" usada nas trocas (public.colecao_cartas) é uma
-   fonte de verdade separada do save local (DEX_POSSUIDAS, que é
-   só uma lista "tenho/não tenho", sem quantidade). Ao abrir a
-   página, o módulo copia pro banco as cartas que o save local já
-   marca como possuídas (sincronizarColecao) — só INSERE o que
-   ainda não existe lá, nunca sobrescreve quantidade alterada por
-   trocas anteriores. Dali em diante, toda troca é resolvida
-   inteiramente no banco (ver função confirmar_troca no SQL) e o
-   resultado é replicado de volta pro save local + Dex na tela.
+   A "colecao" usada nas trocas (public.colecao_cartas) e mantida
+   pelas RPCs do anti-cheat (compra/evolucao/troca) e reconciliada
+   na leitura do estado — o cliente NAO copia o save local pra la
+   (AUDITORIA-M2M4-V1 M2: a RPC antiga de sincronizar a colecao a
+   partir do local foi removida; logado ela ja era no-op, e o ramo
+   deslogado so podia falhar sem sessao). Toda troca e resolvida
+   inteiramente no banco (ver funcao confirmar_troca no SQL) e o
+   resultado e replicado de volta pro save local + Dex na tela.
 ===================================================== */
 
 var DEX_TROCAS = (function() {
 
-    let cliente = null;
-    let sessaoSincronizada = false;
     let canalRealtime = null;
-    let colecaoSincronizada = false;
     let abaAtual = "nova";
     let uiPronta = false;
 
@@ -23126,101 +23178,18 @@ var DEX_TROCAS = (function() {
     const trocasAnimadas = new Set(); // evita repetir a mesma animação ao receber RPC + Realtime
     let novaTrocaPendente = null;   // payload aguardando confirmação do envio
 
-    /* ---------------- cliente / sessão (mesmo padrão do DEX_AMIGOS) ---------------- */
-
-    function obterCliente() {
-        if (cliente) return cliente;
-        if (!window.supabase || typeof window.supabase.createClient !== "function") {
-            return null;
-        }
-        cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
-        });
-        return cliente;
-    }
-
-    function autenticar() {
-        const sup = obterCliente();
-        if (!sup) return Promise.resolve(null);
-        if (!authSessaoValida()) {
-            sessaoSincronizada = false;
-            return Promise.resolve(null);
-        }
-        const sessao = authLerSessao();
-        if (!sessao || !sessao.access_token) return Promise.resolve(null);
-        if (sessaoSincronizada) return Promise.resolve(sup);
-        return sup.auth.setSession({
-            access_token: sessao.access_token,
-            refresh_token: sessao.refresh_token
-        }).then(function() {
-            sessaoSincronizada = true;
-            return sup;
-        }).catch(function() {
-            return null;
-        });
-    }
-
-    // todas as funções do sistema de trocas devolvem JSON (jsonb) direto —
-    // sem o problema do "array de 1 item" que funções "returns table" do
-    // sistema de amigos têm, então não precisa de .single() aqui
-    function rpc(nome, params) {
-        return autenticar().then(function(sup) {
-            if (!sup) return Promise.reject(new Error("Sem sessão"));
-            return sup.rpc(nome, params || {});
-        }).then(function(res) {
-            if (res.error) throw res.error;
-            return res.data;
-        });
-    }
-
-    function erroTexto(erro) {
-        if (!erro) return "Erro de conexão. Tente novamente.";
-        if (erro.message) return erro.message;
-        return "Erro de conexão. Tente novamente.";
-    }
-
-    /* ---------------- helpers de perfil (duplicados do DEX_AMIGOS —
-       módulo isolado/removível, não depende do outro por dentro) ---------------- */
-
-    function nicknameValido(valor) {
-        if (typeof valor !== "string") return null;
-        const limpo = valor.trim();
-        if (!limpo) return null;
-        const minusculo = limpo.toLowerCase();
-        if (minusculo === "null" || minusculo === "undefined") return null;
-        return limpo;
-    }
-
-    function nicknameDoPerfil(perfil) {
-        return nicknameValido(perfil && perfil.nickname);
-    }
-
-    function exibirArroba(perfil) {
-        const n = nicknameDoPerfil(perfil);
-        return n ? ("@" + n) : "@sem-apelido";
-    }
-
-    function nomeDoPerfil(perfil) {
-        if (!perfil) return "Jogador";
-        const nome = typeof perfil.nome_exibicao === "string" ? perfil.nome_exibicao.trim() : "";
-        if (nome && nome.toLowerCase() !== "null" && nome.toLowerCase() !== "undefined") return nome;
-        return nicknameDoPerfil(perfil) || "Jogador";
-    }
-
-    function montarAvatarEl(perfil) {
-        const wrap = document.createElement("span");
-        wrap.className = "amigo-avatar";
-        if (perfil && perfil.avatar_url) {
-            const img = document.createElement("img");
-            img.src = perfil.avatar_url;
-            img.alt = nicknameDoPerfil(perfil) || "";
-            wrap.appendChild(img);
-        } else {
-            const n = nicknameDoPerfil(perfil);
-            wrap.textContent = n ? n.charAt(0).toUpperCase() : "?";
-        }
-        return wrap;
-    }
+    /* ---------------- cliente / sessão / helpers ----------------
+       AUDITORIA-FINAL-V1 (A2): nucleo compartilhado DEX_SOCIAL;
+       aqui ficam so os nomes locais que o resto do modulo usa */
+    const obterCliente = DEX_SOCIAL.obterCliente;
+    const autenticar = DEX_SOCIAL.autenticar;
+    const rpc = DEX_SOCIAL.rpc;
+    const erroTexto = DEX_SOCIAL.erroTexto;
+    const nicknameValido = DEX_SOCIAL.nicknameValido;
+    const nicknameDoPerfil = DEX_SOCIAL.nicknameDoPerfil;
+    const exibirArroba = DEX_SOCIAL.exibirArroba;
+    const nomeDoPerfil = DEX_SOCIAL.nomeDoPerfil;
+    const montarAvatarEl = DEX_SOCIAL.montarAvatar;
 
     /* ---------------- helpers de carta ---------------- */
 
@@ -23291,41 +23260,7 @@ var DEX_TROCAS = (function() {
         }
     }
 
-    /* ---------------- coleção (bootstrap + cache) ---------------- */
-
-    function sincronizarColecao() {
-        // com anti-cheat, colecao_cartas já é mantida pelas RPCs
-        // de compra/evolução e reconciliada na leitura do estado;
-        // copiar o save local pra lá reabriria a porta do cheat
-        if (authSessaoValida() || economiaBloqueada()
-            || (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo())) {
-            colecaoSincronizada = true;
-            return Promise.resolve();
-        }
-        if (colecaoSincronizada) return Promise.resolve();
-
-        // DEX_POSSUIDAS é a coleção real do jogo. Ela é uma variável
-        // lexical do documento, não uma propriedade de window.
-        // O código anterior usava window.DEX_POSSUIDAS e, por isso,
-        // acabava enxergando uma lista vazia mesmo quando o jogador
-        // possuía cartas no save.
-        const numeros = (Array.isArray(DEX_POSSUIDAS) ? DEX_POSSUIDAS : []).slice();
-
-        if (!numeros.length) {
-            colecaoSincronizada = true;
-            return Promise.resolve();
-        }
-
-        return rpc("sincronizar_colecao", { p_numeros: numeros })
-            .then(function() {
-                colecaoSincronizada = true;
-            })
-            .catch(function(erro) {
-                // Não marca como sincronizada em caso de erro. Assim uma
-                // próxima abertura da Troca pode tentar novamente.
-                throw erro;
-            });
-    }
+    /* ---------------- colecao (cache) ---------------- */
 
     function atualizarMinhaColecao() {
         return rpc("minha_colecao").then(function(dados) {
@@ -23832,19 +23767,9 @@ var DEX_TROCAS = (function() {
         // Garante que a fonte da coleção esteja sincronizada e que a
         // tabela autoritativa usada pelas Trocas já tenha sido lida antes
         // de desenhar o seletor.
-        sincronizarColecao()
-            .then(function() {
-                return atualizarMinhaColecao();
-            })
-            .catch(function() {
-                cacheMinhaColecao = {};
-                renderizarModalMinhaColecao();
-                abrirEvento(
-                    "Não foi possível carregar sua coleção",
-                    "Tente abrir Nova Troca novamente em alguns segundos.",
-                    "⚠️"
-                );
-            })
+        // AUDITORIA-M2M4-V1 (M2): le a colecao autoritativa direto
+        // (atualizarMinhaColecao ja trata o erro e zera o cache)
+        atualizarMinhaColecao()
             .finally(function() {
                 definirCarregamentoColecaoModal(false);
                 renderizarModalMinhaColecao();
@@ -24344,29 +24269,24 @@ var DEX_TROCAS = (function() {
 
     function ligarRealtime(uid) {
         desligarRealtime();
-        const sup = obterCliente();
-        if (!sup) return;
-
-        canalRealtime = sup.channel("trocas-" + uid)
-            .on("postgres_changes", {
-                event: "*", schema: "public", table: "trocas",
-                filter: "destinatario_id=eq." + uid
-            }, function(payload) {
-                sincronizarTrocaConcluidaPorRealtime(payload);
-            })
-            .on("postgres_changes", {
-                event: "*", schema: "public", table: "trocas",
-                filter: "remetente_id=eq." + uid
-            }, function(payload) {
-                sincronizarTrocaConcluidaPorRealtime(payload);
-            })
-            .subscribe();
+        // AUDITORIA-FINAL-V1 (A2): canal no cliente compartilhado,
+        // mesmas assinaturas/handlers de antes
+        canalRealtime = DEX_SOCIAL.abrirCanal("trocas-" + uid, [
+            [{ event: "*", schema: "public", table: "trocas",
+               filter: "destinatario_id=eq." + uid },
+             function(payload) {
+                 sincronizarTrocaConcluidaPorRealtime(payload);
+             }],
+            [{ event: "*", schema: "public", table: "trocas",
+               filter: "remetente_id=eq." + uid },
+             function(payload) {
+                 sincronizarTrocaConcluidaPorRealtime(payload);
+             }]
+        ]);
     }
 
     function desligarRealtime() {
-        if (canalRealtime && cliente) {
-            cliente.removeChannel(canalRealtime);
-        }
+        DEX_SOCIAL.fecharCanal(canalRealtime);
         canalRealtime = null;
     }
 
@@ -24378,15 +24298,14 @@ var DEX_TROCAS = (function() {
         const uid = authUsuarioId();
         if (!uid) return;
 
-        sincronizarColecao().then(function() { atualizarMinhaColecao(); });
+        atualizarMinhaColecao();
         atualizarTudo();
         ligarRealtime(uid);
     }
 
     function parar() {
         desligarRealtime();
-        sessaoSincronizada = false;
-        colecaoSincronizada = false;
+        DEX_SOCIAL.esquecerSessao(); // AUDITORIA-FINAL-V1 (A2)
         cacheAmigos = [];
         cacheRecebidas = [];
         cacheAndamento = [];
@@ -24410,7 +24329,7 @@ var DEX_TROCAS = (function() {
         }
         if (deslogado) deslogado.style.display = "none";
         if (conteudo) conteudo.style.display = "flex";
-        sincronizarColecao().then(function() { atualizarMinhaColecao(); });
+        atualizarMinhaColecao();
         atualizarTudo();
     }
 
@@ -24474,6 +24393,29 @@ var DEX_TROCAS = (function() {
         const okBtn = document.getElementById("trocaAnimOkBtn");
         if (okBtn) okBtn.addEventListener("click", fecharAnimacaoTroca);
 
+        // AUDITORIA-M2M4-V1 (M4): Esc fecha so o modal de troca do
+        // topo, igual ao X/fundo (nunca cancela troca no servidor).
+        // Se um overlay global consumiu o Esc antes, nem chega aqui.
+        document.addEventListener("keydown", function(evento) {
+            if (evento.key !== "Escape") return;
+            var anim = document.getElementById("trocaAnimOverlay");
+            if (anim && anim.classList.contains("active")) return;
+            var pilha = [
+                { id: "trocaEnvioConfirmOverlay", fechar: fecharConfirmacaoNovaTroca },
+                { id: "trocaConfirmModalOverlay", fechar: fecharModalConfirmacao },
+                { id: "trocaModalOverlay", fechar: fecharModal }
+            ];
+            for (var i = 0; i < pilha.length; i++) {
+                var overlay = document.getElementById(pilha[i].id);
+                if (overlay && overlay.classList.contains("active")) {
+                    evento.preventDefault();
+                    evento.stopImmediatePropagation();
+                    pilha[i].fechar();
+                    return;
+                }
+            }
+        });
+
         trocarAba("nova");
     }
 
@@ -24534,7 +24476,7 @@ const CONTA_CONFIG = {
     }
 };
 
-// estado persistido via Persistencia (campo "conta") e DEX_SYNC
+// estado persistido via Persistencia (campo "conta") e servidor
 let CONTA_ESTADO = {
     nivel: 1,
     xp: 0
@@ -24547,15 +24489,6 @@ function xpProximoNivel(nivel) {
         c.minimoPorNivel,
         Math.floor(c.base * Math.pow(nivel, c.crescimento))
     );
-}
-
-// soma acumulada para ALCANÇAR o nível informado (debug/balance)
-function xpTotalAteNivel(nivel) {
-    let total = 0;
-    for (let n = 1; n < nivel && n < CONTA_CONFIG.nivelMaximo; n++) {
-        total += xpProximoNivel(n);
-    }
-    return total;
 }
 
 function nivelDaConta() {
@@ -24688,7 +24621,7 @@ function celebrarSubidaDeNivel(novoNivel, niveisGanhos, moedasGanhas) {
                 + CONTA_CONFIG.nivelMaximo + ".",
             "🎉"
         );
-    } catch (e) {}
+    } catch (e) { dexLogErro("evento de nivel", e); }
 }
 
 /* Recompensas por nível — ESTRUTURA PRONTA, vazia por enquanto.
@@ -24734,7 +24667,7 @@ function estadoContaParaSalvar() {
 }
 
 // aplica um objeto conta vindo do save/banco COM sanitização —
-// usado por Persistencia.carregar() e DEX_SYNC.aplicar()
+// usado por Persistencia.carregar() e aplicarEstadoSanitizado()
 function aplicarEstadoConta(dados) {
 
     if (!dados || typeof dados !== "object") return false;
@@ -24764,8 +24697,8 @@ function aplicarEstadoConta(dados) {
    quando existir banco de imagens, basta trocar o catálogo
    (tipo:"emoji" ? tipo:"url") — todo o resto continua igual.
 
-   Persistência: campo "identidade" + "mudancasNickRestantes"
-   no save local e no DEX_SYNC (cross-device quando online).
+   Persistencia: campo "identidade" + "mudancasNickRestantes"
+   no save local e, logado, via salvar_preferencias.
 
    Nick: 2 alterações gratuitas; depois custa moedas. Validação
    de formato sempre local; unicidade consulta o banco quando
@@ -25268,11 +25201,16 @@ function abrirEditorPerfil() {
     const inputNick = overlay.querySelector("#editorNickInput");
     inputNick.addEventListener("input", limparStatusNick);
     overlay.querySelector("#editorNickSalvarBtn").addEventListener("click", confirmarMudancaNick);
+
+    // AUDITORIA-M2M4-V1 (M4): foco inicial no Cancelar (seguro)
+    dexOverlayAberto(overlay, "#editorFecharBtn");
 }
 
 function fecharEditorPerfil(apenasOverlay) {
 
     const overlay = document.getElementById("editorPerfilOverlay");
+    // AUDITORIA-M2M4-V1 (M4): devolve o foco antes de remover do DOM
+    if (overlay) dexOverlayFechado(overlay);
     if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
 
     if (apenasOverlay !== true) {
@@ -25599,7 +25537,7 @@ const Persistencia = {
             if (bruto) {
                 dados = JSON.parse(bruto);
             }
-        } catch (_) {}
+        } catch (e) { dexLogErro("ler save", e); }
 
         if (!dados) {
             try {
@@ -25608,7 +25546,7 @@ const Persistencia = {
                     dados = JSON.parse(brutoAntigo);
                     migrouDe = Persistencia.CHAVE_ANTERIOR;
                 }
-            } catch (_) {}
+            } catch (e) { dexLogErro("ler save antigo", e); }
         }
 
         if (!dados || typeof dados !== "object") {
@@ -25712,7 +25650,7 @@ const Persistencia = {
         if (migrouDe) {
             try {
                 window.localStorage.removeItem(migrouDe);
-            } catch (_) {}
+            } catch (e) { dexLogErro("apagar save antigo", e); }
             Persistencia.salvar();
         }
 
@@ -25759,10 +25697,10 @@ const Persistencia = {
                 Persistencia.CHAVE,
                 JSON.stringify(dados)
             );
-            // depois do save local, sincroniza com o Supabase
-            // (debounced no módulo DEX_SYNC — ausente = sem sync)
-            if (window.DEX_SYNC) window.DEX_SYNC.agendar();
-        } catch (_) {}
+            // AUDITORIA-M2M4-V1 (M2): sem sync antigo apos o save
+            // local. Logado, deck/identidade vao pro servidor via
+            // salvar_preferencias (no desligar); economia, so RPC.
+        } catch (e) { dexLogErro("gravar save", e); }
     },
 
     _ultimaGravacao: 0,
@@ -26055,8 +25993,10 @@ window.addEventListener("resize", () => {
         requestAnimationFrame(loop);
     }
 
-    // chamadas pelo abrirFlip3D()/fecharFlip3D() abaixo
+    // chamadas pelo abrirFlip3D()/fecharFlip3D() abaixo;
+    // no celular o tilt nao liga (estado aprovado)
     window.ativarTiltFlipCard = function(card) {
+        if (window.innerWidth <= 760) return;
         cardAlvo = card;
         alvoRx = alvoRy = alvoTx = alvoTy = 0;
         rx = ry = tx = ty = 0;
@@ -26068,154 +26008,89 @@ window.addEventListener("resize", () => {
         loopAtivo = false;
     };
 
-    // devolve o tilt suavizado atual (rx/ry), pra fecharFlip3D()
-    // poder começar o giro de volta EXATAMENTE de onde a carta
-    // estava — sem isso, a carta "pulava" pro ângulo 720°/0 antes
-    // de começar a girar de volta
-    window.obterTiltFlipAtual = function() {
-        return { rx: rx, ry: ry };
-    };
-
-    window.desativarTiltFlipCard = function() {
-        cardAlvo = null;
-        loopAtivo = false;
-    };
-
-    // devolve o tilt suavizado atual (rx/ry), pra fecharFlip3D()
-    // poder começar o giro de volta EXATAMENTE de onde a carta
-    // estava — sem isso, a carta "pulava" pro ângulo 720°/0 antes
-    // de começar a girar de volta
-    window.obterTiltFlipAtual = function() {
-        return { rx: rx, ry: ry };
-    };
-
 })();
 
 /* =====================================================
-   ANIMAÇÃO DE VOO + GIRO (abertura e fechamento) — física
-   em JS/rAF (estilo "Card Reveal Universal"): giro de 720°,
-   easing quártico de saída e um pulso de escala via seno no
-   meio do caminho, em vez de @keyframes fixos.
+   ANIMAÇÃO DE VOO + GIRO (abertura e fechamento) — CSS
+   (estado final consolidado, AUDITORIA-A1-FLIP): ida
+   flipCssBooster 1,40s, volta flipVoltaCss 0,7s (keyframes
+   no CSS do flip). Antes isto era fisica em JS/rAF e depois
+   patches embrulhando/substituindo estas funcoes; a duracao
+   calculada pela distancia e o tilt inicial da volta ja nao
+   mandavam em nada na volta CSS e foram removidos.
 ===================================================== */
 
-// Decide, a partir do ângulo Y REAL (não normalizado) da carta,
-// qual face deveria estar visível — e força isso via opacity, em
-// vez de confiar no backface-visibility (que tem o bug de soma
-// errada do Chromium em rotações compostas 720°/etc). Sempre que
-// o ângulo normalizado cai entre 90° e 270° a gente está "de
-// costas" pra câmera, ou seja: é o verso que deve aparecer.
-function aplicarVisibilidadeFaces(front, back, anguloY) {
-    const anguloNorm = ((anguloY % 360) + 360) % 360;
-    const mostrarVerso = anguloNorm > 90 && anguloNorm < 270;
-    if (mostrarVerso) {
-        back.style.opacity  = "1";
-        front.style.opacity = "0";
-    } else {
-        back.style.opacity  = "0";
-        front.style.opacity = "1";
-    }
+// Videos pausados ao abrir o flip e retomados ao fechar —
+// pausar/esconder apenas, nunca remover video (regra do Gustavo)
+let videosPausadosFlip = [];
+
+function pausarVideosFlip() {
+    videosPausadosFlip = [];
+    document.querySelectorAll("video").forEach(function(v) {
+        if (!v.paused) {
+            v.pause();
+            videosPausadosFlip.push(v);
+        }
+    });
 }
 
-// abre: sai do slot (flyX,flyY, escala pequena) até o centro
-// da tela (0,0, escala 1), girando 720° no eixo Y
-function animarAberturaFlip(card, flyX, flyY, escalaInicial, duracaoMs, aoMeio, aoFim) {
-
-    card.dataset.animandoFlip = "1";
-
-    const front = card.querySelector(".dex-flip-front");
-    const back  = card.querySelector(".dex-flip-back");
-
-    const start = performance.now();
-    let meioDisparado = false;
-
-    function quadro(t) {
-
-        const p = Math.min((t - start) / duracaoMs, 1);
-        const ease = 1 - Math.pow(1 - p, 4);
-
-        const dx = flyX * (1 - ease);
-        const dy = flyY * (1 - ease);
-        const escala = escalaInicial + (1 - escalaInicial) * ease;
-        const pulso = 1 + 0.22 * Math.sin(Math.PI * ease);
-        const rotacao = 720 * ease;
-
-        card.style.transform =
-            `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) ` +
-            `rotateY(${rotacao.toFixed(1)}deg) ` +
-            `scale(${(escala * pulso).toFixed(3)})`;
-
-        if (front && back) {
-            aplicarVisibilidadeFaces(front, back, rotacao);
-        }
-
-        if (!meioDisparado && p >= 0.55) {
-            meioDisparado = true;
-            if (aoMeio) aoMeio();
-        }
-
-        if (p < 1) {
-            requestAnimationFrame(quadro);
-        } else {
-            delete card.dataset.animandoFlip;
-            if (front) front.style.opacity = "";
-            if (back)  back.style.opacity  = "";
-            if (aoFim) aoFim();
-        }
-    }
-    requestAnimationFrame(quadro);
+function retomarVideosFlip() {
+    videosPausadosFlip.forEach(function(v) {
+        v.muted = true;
+        const pr = v.play();
+        if (pr && pr.catch) pr.catch(function() {});
+    });
+    videosPausadosFlip = [];
 }
 
-// fecha: espelho exato da abertura — mesma curva de easing e
-// mesmo pulso de escala via seno, só que tocados ao contrário
-// (de "aberta no centro" pra "no slot"), partindo do ângulo/tilt
-// REAL em que a carta estava (rxInicial/ryInicial), sem pular
-function animarFechamentoFlip(card, flyX, flyY, escalaFinal, duracaoMs, rxInicial, ryInicial, aoFim) {
+// abre: sai do slot (flyX, flyY, escala pequena) ate o centro
+// da tela girando ate 1080deg; aoMeio (brilho) aos 55% de 1,40s
+function animarAberturaFlip(card, flyX, flyY, escalaInicial, aoMeio, aoFim) {
 
     card.dataset.animandoFlip = "1";
-    card.style.transition = "";
+    document.body.classList.add("flip-aberto");
 
-    const front = card.querySelector(".dex-flip-front");
-    const back  = card.querySelector(".dex-flip-back");
+    card.style.setProperty("--fly-x", flyX + "px");
+    card.style.setProperty("--fly-y", flyY + "px");
+    card.style.setProperty("--fly-scale", escalaInicial);
 
-    const start   = performance.now();
-    const rotYIni = 720 + ryInicial; // ângulo Y exato de onde a carta estava
+    card.classList.remove("flip-css");
+    void card.offsetWidth; // reinicia a animacao se reabrir
+    card.classList.add("flip-css");
 
-    function quadro(t) {
+    setTimeout(function() {
+        if (aoMeio) aoMeio();
+    }, 1400 * 0.55);
 
-        const p = Math.min((t - start) / duracaoMs, 1);
+    card.addEventListener("animationend", function fim(e) {
+        if (e.animationName !== "flipCssBooster") return;
+        card.removeEventListener("animationend", fim);
+        card.classList.remove("flip-css");
+        card.style.transform = "translate(0,0) rotateY(0deg) scale(1)";
+        delete card.dataset.animandoFlip;
+        if (aoFim) aoFim();
+    });
+}
 
-        // mesma curva de easing da abertura (ease-out quártico),
-        // só que avaliada de trás pra frente — assim a volta é
-        // literalmente a ida tocada ao contrário
-        const ease = 1 - Math.pow(1 - (1 - p), 4);
+// fecha: volta ao slot girando 720deg em 0,7s e some. Sem
+// data-animando-flip de proposito, como no estado aprovado:
+// filtro/sombra da carta pousada continuam durante a volta.
+function animarFechamentoFlip(card, flyX, flyY, escalaFinal, aoFim) {
 
-        const dx = flyX * (1 - ease);
-        const dy = flyY * (1 - ease);
-        const escala = escalaFinal + (1 - escalaFinal) * ease;
-        const pulso = 1 + 0.22 * Math.sin(Math.PI * ease);
-        const rotY = rotYIni * ease;
-        const rotX = rxInicial * ease;
+    card.style.setProperty("--fly-x", flyX + "px");
+    card.style.setProperty("--fly-y", flyY + "px");
+    card.style.setProperty("--fly-scale", escalaFinal);
 
-        card.style.transform =
-            `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) ` +
-            `rotateX(${rotX.toFixed(2)}deg) ` +
-            `rotateY(${rotY.toFixed(1)}deg) ` +
-            `scale(${(escala * pulso).toFixed(3)})`;
+    card.classList.remove("flip-volta");
+    void card.offsetWidth; // reinicia a animacao se refechar
+    card.classList.add("flip-volta");
 
-        if (front && back) {
-            aplicarVisibilidadeFaces(front, back, rotY);
-        }
-
-        if (p < 1) {
-            requestAnimationFrame(quadro);
-        } else {
-            delete card.dataset.animandoFlip;
-            if (front) front.style.opacity = "";
-            if (back)  back.style.opacity  = "";
-            if (aoFim) aoFim();
-        }
-    }
-    requestAnimationFrame(quadro);
+    card.addEventListener("animationend", function fim(e) {
+        if (e.animationName !== "flipVoltaCss") return;
+        card.removeEventListener("animationend", fim);
+        card.classList.remove("flip-volta");
+        if (aoFim) aoFim();
+    });
 }
 
 /* =====================================================
@@ -26365,7 +26240,12 @@ function abrirConfirmacaoEvolucao(numero, raridade) {
 
     document.body.appendChild(overlay);
 
+    // AUDITORIA-M2M4-V1 (M4): foco inicial no Cancelar (seguro:
+    // Enter nao evolui sem querer) e retorno ao fechar
+    dexOverlayAberto(overlay, "#cancelarEvolucaoBtn");
+
     function fechar() {
+        dexOverlayFechado(overlay);
         if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
     }
 
@@ -26504,6 +26384,10 @@ function dispararAnimacaoEvolucao(numero) {
  */
 function abrirFlip3D(slotEl, numero, imagemCarta, raridade, corTipo, somenteVisualizacao) {
 
+    // pausa todos os videos enquanto o flip esta aberto
+    // (retomados no fecharFlip3D, 500ms depois do clique)
+    pausarVideosFlip();
+
     // 1. Posição e escala do slot na tela
     const rect  = slotEl.getBoundingClientRect();
     const cx    = window.innerWidth  / 2;
@@ -26519,10 +26403,6 @@ function abrirFlip3D(slotEl, numero, imagemCarta, raridade, corTipo, somenteVisu
 
     // escala inicial = largura do slot / largura final
     const scale = rect.width / flipW;
-
-    // duração adaptável à distância (giro mais lento/suave)
-    const dist  = Math.sqrt(flyX * flyX + flyY * flyY);
-    const dur   = Math.min(Math.max(1.3, 1.3 + dist / 2000), 1.9);
 
     // 2. Cor de glow conforme raridade — vem direto da cor oficial
     // da raridade (mesma fonte das bordas/badges), convertida pra
@@ -26548,7 +26428,6 @@ function abrirFlip3D(slotEl, numero, imagemCarta, raridade, corTipo, somenteVisu
     card.dataset.flyX     = flyX;
     card.dataset.flyY     = flyY;
     card.dataset.flyScale = scale;
-    card.dataset.flyDur   = dur * 1000; // ms — usado também na volta, pra ficar simétrica
     // nível de evolução atual da carta — alimenta a borda/brilho
     // extra em .dex-flip-card[data-nivel] (ver CSS), atualizado de
     // novo em dispararAnimacaoEvolucao() se o jogador evoluir a
@@ -26646,7 +26525,7 @@ function abrirFlip3D(slotEl, numero, imagemCarta, raridade, corTipo, somenteVisu
         overlay.classList.add("visivel");
         requestAnimationFrame(function() {
 
-            animarAberturaFlip(card, flyX, flyY, scale, dur * 1000,
+            animarAberturaFlip(card, flyX, flyY, scale,
                 function aoMeio() {
                     front.classList.add("shine-pass");
                 },
@@ -26697,6 +26576,13 @@ function abrirFlip3D(slotEl, numero, imagemCarta, raridade, corTipo, somenteVisu
  */
 function fecharFlip3D(aoFechar) {
 
+    // retoma os videos pausados na abertura e libera o fundo
+    // escondido no mobile (volta dura 0,7s; fundo volta aos 750ms)
+    setTimeout(retomarVideosFlip, 500);
+    setTimeout(function() {
+        document.body.classList.remove("flip-aberto");
+    }, 750);
+
     // o painel de evolução (se estiver aberto) pertence a este
     // flip — fecha junto, senão ficaria "flutuando" sem a carta
     fecharPainelEvolucao();
@@ -26708,15 +26594,7 @@ function fecharFlip3D(aoFechar) {
 
     if (!overlay) return;
 
-    // captura o tilt (rx/ry) exatamente como estava no momento do
-    // clique — a animação de volta vai partir DESSE ângulo, sem
-    // pular pra 720°/0° antes de começar a girar
-    const tiltAtual = (card && window.obterTiltFlipAtual)
-        ? obterTiltFlipAtual()
-        : { rx: 0, ry: 0 };
-
-    // só agora solta a carta do controle do mouse — depois de já
-    // termos lido o tilt que ela tinha
+    // solta a carta do controle do mouse antes da volta
     desativarTiltFlipCard();
 
     overlay.classList.remove("visivel");
@@ -26728,7 +26606,6 @@ function fecharFlip3D(aoFechar) {
     const flyX     = card ? parseFloat(card.dataset.flyX)     || 0    : 0;
     const flyY     = card ? parseFloat(card.dataset.flyY)     || 0    : 0;
     const flyScale = card ? parseFloat(card.dataset.flyScale) || 0.4  : 0.4;
-    const flyDur   = card ? parseFloat(card.dataset.flyDur)   || 900  : 900;
 
     function remover() {
         if (overlay   && overlay.parentNode)   overlay.parentNode.removeChild(overlay);
@@ -26757,7 +26634,7 @@ function fecharFlip3D(aoFechar) {
     }
 
     if (card) {
-        animarFechamentoFlip(card, flyX, flyY, flyScale, flyDur, tiltAtual.rx, tiltAtual.ry, remover);
+        animarFechamentoFlip(card, flyX, flyY, flyScale, remover);
     } else {
         setTimeout(remover, 300);
     }
@@ -27568,8 +27445,8 @@ document.addEventListener("load", function (e) {
   .resumo-box{width:94vw!important;max-height:94dvh!important;overflow-y:auto}
   .resumo-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;width:100%}
   .resumo-item.com-arte{border-radius:8px}
-  .resumo-item-badge{font-size:9px;padding:2px 6px}
-  .resumo-item-nome{font-size:8px}
+  .resumo-item-badge{font-size:10px;padding:2px 6px} /* AUDITORIA-M2M4-V1 (M4) */
+  .resumo-item-nome{font-size:10px} /* AUDITORIA-M2M4-V1 (M4) */
   .resumo-box{padding:14px 12px!important}
   .resumo-titulo{font-size:28px!important;margin-bottom:4px!important}
   .resumo-total{font-size:15px!important;margin-bottom:8px!important}
@@ -27671,46 +27548,6 @@ document.addEventListener("load", function (e) {
   }
 })();
 </script>
-<!-- FLIP-LEVE-MOBILE-V1 -->
-<style>
-@media (max-width:760px){
-  .dex-flip-overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(4,5,10,.82)}
-}
-</style>
-<script>
-(function(){
-  if(typeof abrirFlip3D==='function'){
-    var orig=abrirFlip3D;
-    abrirFlip3D=function(){
-      var v=document.getElementById('dexHeroVideo');
-      if(v && !v.paused){ v.pause(); v.dataset.pausadoFlip='1'; }
-      orig.apply(this,arguments);
-      var card=document.querySelector('.dex-flip-card');
-      if(card && window.innerWidth<=760) card.dataset.flyDur='750';
-    };
-  }
-  if(typeof animarAberturaFlip==='function'){
-    var origA=animarAberturaFlip;
-    animarAberturaFlip=function(card,x,y,scale,dur,meio,fim){
-      if(window.innerWidth<=760) dur=Math.min(dur,750);
-      return origA(card,x,y,scale,dur,meio,fim);
-    };
-  }
-  if(typeof ativarTiltFlipCard==='function'){
-    var origT=ativarTiltFlipCard;
-    ativarTiltFlipCard=function(card){ if(window.innerWidth<=760) return; return origT(card); };
-  }
-  if(typeof fecharFlip3D==='function'){
-    var origF=fecharFlip3D;
-    fecharFlip3D=function(){
-      var r=origF.apply(this,arguments);
-      setTimeout(function(){ var v=document.getElementById('dexHeroVideo');
-        if(v && v.dataset.pausadoFlip){ delete v.dataset.pausadoFlip; v.muted=true; var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){}); } },900);
-      return r;
-    };
-  }
-})();
-</script>
 <!-- FUNDO-MOBILE-V1 -->
 <style>
 @media (max-width:760px){
@@ -27738,151 +27575,6 @@ document.addEventListener("load", function (e) {
   var alvoObs=document.getElementById('dex');
   if(alvoObs) new MutationObserver(sync).observe(alvoObs,{attributes:true,attributeFilter:['class','style']});
   sync();
-})();
-</script>
-<!-- FLIP-OTIMIZADO-V1 -->
-<style>
-.dex-flip-card[data-animando-flip]{filter:none!important}
-.dex-flip-card[data-animando-flip] .dex-flip-front,
-.dex-flip-card[data-animando-flip] .dex-flip-back{box-shadow:none!important}
-</style>
-<script>
-(function(){
-  var pausados=[];
-  function pausarVideos(){
-    pausados=[];
-    document.querySelectorAll('video').forEach(function(v){
-      if(!v.paused){ v.pause(); pausados.push(v); }
-    });
-  }
-  function retomarVideos(){
-    pausados.forEach(function(v){ v.muted=true; var pr=v.play(); if(pr&&pr.catch)pr.catch(function(){}); });
-    pausados=[];
-  }
-  if(typeof abrirFlip3D==='function'){
-    var origA=abrirFlip3D;
-    abrirFlip3D=function(){ pausarVideos(); return origA.apply(this,arguments); };
-  }
-  if(typeof fecharFlip3D==='function'){
-    var origF=fecharFlip3D;
-    fecharFlip3D=function(){ var r=origF.apply(this,arguments); setTimeout(retomarVideos,500); return r; };
-  }
-})();
-</script>
-<!-- FLIP-CSS-BOOSTER-V1 -->
-<style>
-@keyframes flipCssBooster{
-  0%{transform:translate(var(--fly-x,0px),var(--fly-y,0px)) rotateY(180deg) scale(var(--fly-scale,.4))}
-  70%{transform:translate(0,0) rotateY(1080deg) scale(1.03)}
-  84%{transform:translate(0,0) rotateY(1080deg) scale(1.2)}
-  92%{transform:translate(0,0) rotateY(1080deg) scale(1.04)}
-  100%{transform:translate(0,0) rotateY(1080deg) scale(1)}
-}
-.dex-flip-card.flip-css{animation:flipCssBooster 1.4s cubic-bezier(.45,.05,.2,1) forwards}
-@media (max-width:760px){.dex-flip-card.flip-css{animation-duration:1.1s}}
-</style>
-<script>
-(function(){
-  if(typeof animarAberturaFlip!=='function') return;
-  animarAberturaFlip=function(card,flyX,flyY,escala,dur,aoMeio,aoFim){
-    card.style.setProperty('--fly-x',flyX+'px');
-    card.style.setProperty('--fly-y',flyY+'px');
-    card.style.setProperty('--fly-scale',escala);
-    card.classList.remove('flip-css'); void card.offsetWidth;
-    card.classList.add('flip-css');
-    var total=1400;
-    setTimeout(function(){ if(aoMeio)aoMeio(); }, total*0.55);
-    card.addEventListener('animationend',function fim(e){
-      if(e.animationName!=='flipCssBooster')return;
-      card.removeEventListener('animationend',fim);
-      card.classList.remove('flip-css');
-      card.style.transform='translate(0,0) rotateY(0deg) scale(1)';
-      if(aoFim)aoFim();
-    });
-  };
-})();
-</script>
-<!-- FLIP-FLUIDO-V1 -->
-<style>
-@media (max-width:760px){
-  .dex-flip-card.flip-css{animation-duration:.75s!important;will-change:transform}
-  .dex-flip-shadow{display:none!important}
-  .dex-flip-front::after{display:none!important}
-  .dex-flip-overlay{transition:none!important}
-  .dex-slot.dex-slot-dimmed{filter:none!important;transition:none!important}
-  .dex-flip-card{filter:none!important}
-  .dex-flip-front,.dex-flip-back{box-shadow:none!important}
-}
-</style>
-<!-- FLIP-RITMO-V1 -->
-<style>
-@keyframes flipCssBooster{
-  0%{transform:translate(var(--fly-x,0px),var(--fly-y,0px)) rotateY(180deg) scale(var(--fly-scale,.4))}
-  55%{transform:translate(0,0) rotateY(720deg) scale(1.05)}
-  82%{transform:translate(0,0) rotateY(1080deg) scale(1.12)}
-  100%{transform:translate(0,0) rotateY(1080deg) scale(1)}
-}
-.dex-flip-card.flip-css{animation-timing-function:cubic-bezier(.25,.8,.35,1)!important}
-@media (max-width:760px){.dex-flip-card.flip-css{animation-duration:.9s!important}}
-</style>
-<!-- FLIP-VOLTA-CSS-V1 -->
-<style>
-@keyframes flipVoltaCss{
-  0%{transform:translate(0,0) rotateY(0deg) scale(1);opacity:1}
-  45%{transform:translate(calc(var(--fly-x,0px)*.4),calc(var(--fly-y,0px)*.4)) rotateY(360deg) scale(.85);opacity:1}
-  100%{transform:translate(var(--fly-x,0px),var(--fly-y,0px)) rotateY(720deg) scale(var(--fly-scale,.4));opacity:0}
-}
-.dex-flip-card.flip-volta{animation:flipVoltaCss .7s cubic-bezier(.25,.8,.35,1) forwards}
-</style>
-<script>
-(function(){
-  if(typeof animarFechamentoFlip!=='function') return;
-  animarFechamentoFlip=function(card,flyX,flyY,escala,dur,rx,ry,aoFim){
-    card.style.setProperty('--fly-x',flyX+'px');
-    card.style.setProperty('--fly-y',flyY+'px');
-    card.style.setProperty('--fly-scale',escala);
-    card.classList.remove('flip-volta'); void card.offsetWidth;
-    card.classList.add('flip-volta');
-    card.addEventListener('animationend',function fim(e){
-      if(e.animationName!=='flipVoltaCss')return;
-      card.removeEventListener('animationend',fim);
-      card.classList.remove('flip-volta');
-      if(aoFim)aoFim();
-    });
-  };
-})();
-</script>
-<!-- FLIP-IDA-140-V1 -->
-<style>
-.dex-flip-card.flip-css{animation-duration:1.4s!important}
-</style>
-<!-- FLIP-AUDITORIA-V1 -->
-<style>
-@media (max-width:760px){
-  body.flip-aberto .dex-hero-video,body.flip-aberto .bg-image{visibility:hidden!important}
-}
-</style>
-<script>
-(function(){
-  if(typeof animarAberturaFlip==='function'){
-    var orig=animarAberturaFlip;
-    animarAberturaFlip=function(card,x,y,scale,dur,meio,fim){
-      card.dataset.animandoFlip='1';
-      document.body.classList.add('flip-aberto');
-      return orig(card,x,y,scale,dur,meio,function(){
-        delete card.dataset.animandoFlip;
-        if(fim)fim();
-      });
-    };
-  }
-  if(typeof fecharFlip3D==='function'){
-    var origF=fecharFlip3D;
-    fecharFlip3D=function(){
-      var r=origF.apply(this,arguments);
-      setTimeout(function(){document.body.classList.remove('flip-aberto');},750);
-      return r;
-    };
-  }
 })();
 </script>
 <!-- DESTAQUES-MOBILE-V1 -->
@@ -28127,7 +27819,7 @@ document.addEventListener("load", function (e) {
 }
 .dex-slot.locked .dex-raridade-rotulo{
   position:absolute;top:7px;left:9px;z-index:3;
-  font-size:9px;font-weight:800;letter-spacing:.6px;
+  font-size:10px;font-weight:800;letter-spacing:.6px; /* AUDITORIA-M2M4-V1 (M4) */
   text-transform:uppercase;color:#d5d9e6;opacity:.85;
   pointer-events:none;
 }
@@ -28175,18 +27867,39 @@ document.addEventListener("load", function (e) {
 })();
 </script>
 <!-- /BLOQUEADAS-SIMPLES-V1 -->
-<!-- TOPBAR-MOBILE-V2 -->
+<!-- AUDITORIA-A1-TOPBAR-PERFIL-AMIGOS-CSS -->
 <style>
+/* =========================================================
+   AUDITORIA-A1-TOPBAR-PERFIL-AMIGOS: estado final consolidado
+   das camadas TOPBAR-MOBILE-V2, MOEDAS-MOBILE-V1,
+   TOPBAR-MOEDAS-V3, PERFIL-MOBILE-V1/V2/V3 e
+   AMIGOS-MOBILE-V1/V2 (apagadas do fim do arquivo).
+   Visual aprovado pelo Gustavo, identico ao de antes da
+   consolidacao (snapshot 320-1280px): topbar numa linha com
+   logo grande e moedas verdes inclinadas de largura fixa,
+   cartao de perfil limpo sem brilho com carrossel de
+   colecoes 2 grandes, Amigos painel limpo com 4 abas
+   inteiras. Nao mexer sem previa no aparelho dele.
+   ========================================================= */
+@media (min-width:761px){
+  /* carrossel do perfil so existe no mobile: desktop ve a grade */
+  #perfil .pfc-col-carrossel{display:contents}
+  #perfil .pfc-col-seta,#perfil .pfc-col-pontos,
+  #perfil .pfc-col-contador,#perfil .col-prog-nome{display:none!important}
+  /* vazios de Amigos: desktop mostra o texto original */
+  #perfil .amigos-vazio-icone,#perfil .amigos-vazio-curto,
+  #perfil .amigos-btn-buscar{display:none!important}
+}
 @media (max-width:760px){
-  /* opção 2: uma linha só, todos na mesma altura (44px) */
+  /* ---- topbar: uma linha so, todos na mesma altura ---- */
   .navbar{
     height:auto;min-height:60px;
-    padding:8px 10px;gap:7px;
+    padding:8px 10px;gap:6px;
     justify-content:flex-start;align-items:center;
   }
   .nav-left{
     margin-left:0!important;flex:none;min-width:0;
-    gap:7px;align-items:center;overflow:visible;
+    gap:6px;align-items:center;overflow:visible;
   }
   #menuCelularBtn{
     width:44px;height:44px;border-radius:14px;
@@ -28196,7 +27909,7 @@ document.addEventListener("load", function (e) {
   }
   .topbar-logo{position:static;transform:none;flex:none}
   .topbar-logo-img{
-    height:27px!important;width:48px;max-width:48px;max-height:none;
+    height:45px!important;width:80px;max-width:80px;max-height:none;
     object-fit:contain;
     filter:drop-shadow(0 2px 6px rgba(0,0,0,.7));
   }
@@ -28204,13 +27917,28 @@ document.addEventListener("load", function (e) {
     margin-left:auto;flex:none;min-width:0;
     gap:7px;align-items:center;
   }
+  /* moedas: verde estilo logo, inclinada, largura fixa que
+     nunca oscila conforme o valor (fonte encolhe via JS) */
   .coins{
-    height:44px;padding:0 16px!important;gap:7px;
-    font-size:clamp(11px,3.6vw,14px);font-weight:800;
-    white-space:nowrap;flex:none;
+    width:128px;flex:0 0 128px;box-sizing:border-box;
+    height:36px;padding:0 9px!important;gap:5px;margin:0 4px;
+    justify-content:center;overflow:hidden;
+    background:linear-gradient(180deg,#b6ff3c,#4ade80 55%,#16a34a);
+    border:2px solid #0b2e00;color:#062b00;
+    font-size:clamp(11.5px,3.45vw,13.5px);font-weight:1000;
+    letter-spacing:.2px;white-space:nowrap;
+    clip-path:none;border-radius:7px;
+    transform:skewX(-11deg);
+    box-shadow:0 0 16px rgba(124,252,0,.5);
+    text-shadow:0 1px 0 rgba(255,255,255,.6);
   }
-  .coins-icon{width:18px;height:18px;flex:none}
-  #coinsValor{white-space:nowrap}
+  .coins-icon{width:18px;height:18px;flex:none;transform:skewX(11deg)}
+  #coinsValor{
+    color:#062b00;
+    flex:1;min-width:0;display:block;text-align:center;
+    overflow:hidden;white-space:nowrap;
+    transform:skewX(11deg);
+  }
   .nav-icone-btn{
     width:44px;height:44px;flex:none;font-size:20px;
     border-radius:50%;
@@ -28223,27 +27951,8 @@ document.addEventListener("load", function (e) {
     background:#0a0c11;
   }
   .submenu{top:66px!important}
-}
-@media (max-width:380px){
-  .navbar{padding:8px;gap:5px}
-  .nav-left,.nav-right{gap:5px}
-  .topbar-logo-img{height:24px!important;width:43px;max-width:43px}
-  .coins{padding:0 12px!important}
-  .coins-icon{width:16px;height:16px}
-}
-@media (max-width:340px){
-  .navbar{padding:7px 6px;gap:4px}
-  .nav-left,.nav-right{gap:4px}
-  #menuCelularBtn,.nav-icone-btn,.avatar{width:40px;height:40px}
-  .coins{height:40px;padding:0 10px!important}
-  .topbar-logo-img{height:22px!important;width:39px;max-width:39px}
-}
-</style>
-<!-- /TOPBAR-MOBILE-V2 -->
-<!-- PERFIL-MOBILE-V1 -->
-<style>
-@media (max-width:760px){
-  /* página rola na vertical; cartão e Amigos empilhados */
+
+  /* ---- perfil: pagina rola, cartao e Amigos empilhados ---- */
   #perfil{
     flex-direction:column;align-items:stretch;justify-content:flex-start;
     gap:16px;padding:16px 14px 96px;
@@ -28252,35 +27961,39 @@ document.addEventListener("load", function (e) {
     box-sizing:border-box;
   }
   #perfil .pfc-wrap{width:100%;flex:none}
-  /* cartão cabe na largura: sem aspect-ratio deitado estourando */
+  /* sem efeito colorido/brilho no cartao: fundo limpo e escuro */
+  #perfil .pfc-wrap::before{display:none!important}
+  #perfil .pfc-shine,#perfil .pfc-glare{display:none!important;animation:none!important}
   #perfil .pfc-card{
-    width:100%;height:clamp(258px,74vw,288px);
+    width:100%;height:clamp(408px,114vw,448px);
     aspect-ratio:auto;border-radius:24px;
+    background-image:none!important;background-color:#10141f!important;
+    box-shadow:0 10px 28px rgba(0,0,0,.45)!important;
   }
+  #perfil .pfc-card:hover,#perfil .pfc-card.active{transform:none!important}
+  #perfil .pfc-inside{background-image:none!important;background-color:#10141f!important}
+  #perfil .pfc-card::after{box-shadow:none!important}
   #perfil .holo-btn-editar{top:12px;right:12px;width:38px;height:38px}
-  /* topo: avatar à esquerda */
+  /* topo: avatar a esquerda, selo NV ao lado, XP embaixo */
   #perfil .pfc-avatar-content{
     padding:18px;align-content:start;justify-items:start;
   }
   #perfil .pfc-avatar-content .cj-avatar{
     width:84px;height:84px;font-size:42px;border-width:3px;
+    border-radius:999px;
   }
-  /* selo NV ao lado do avatar, acima do nick */
   #perfil .pfc-avatar-content .cj-nivel-pill{
     bottom:auto;top:0;right:auto;left:calc(100% + 14px);
     font-size:12px;padding:4px 11px;
   }
-  /* XP embaixo do topo, largura toda, legível */
   #perfil .pfc-avatar-content .cj-xp-mini{
     position:absolute;left:0;right:18px;top:99px;
-    margin:0;width:auto;
+    margin:0;width:auto;text-align:left;
   }
   #perfil .pfc-avatar-content .cj-xp-label{font-size:13px}
   #perfil .pfc-avatar-content .cj-xp-barra{height:9px}
   /* nick/@ ao lado do avatar, inteiros */
-  #perfil .pfc-detalhes-holo{
-    padding:162px 18px 16px;gap:0;
-  }
+  #perfil .pfc-detalhes-holo{padding:162px 18px 16px;gap:0}
   #perfil .pfc-detalhes-holo .cj-id-bloco{
     position:absolute;top:50px;left:116px;right:56px;margin:0;
   }
@@ -28293,88 +28006,17 @@ document.addEventListener("load", function (e) {
     font-size:13px;white-space:normal;overflow:visible;
     text-overflow:clip;overflow-wrap:anywhere;
   }
-  /* coleções dentro do cartão: 5 em fileira */
-  #perfil .holo-colecoes-grid{
-    display:grid!important;
-    grid-template-columns:repeat(5,1fr);gap:7px;
-  }
-  #perfil .holo-colecoes-grid .col-prog-card{
-    padding:7px 2px 6px;grid-area:auto;border-radius:12px;
-  }
-  #perfil .holo-colecoes-grid .col-prog-card *{grid-area:auto}
-  #perfil .pfc-avatar-content .cj-xp-mini{text-align:left}
-  #perfil .pfc-avatar-content .cj-avatar{border-radius:999px}
-  #perfil .holo-colecoes-grid .col-prog-card img{width:34px;height:34px}
-  #perfil .holo-colecoes-grid .col-prog-contagem{font-size:10px}
-  /* Amigos embaixo, sem o empurrão de 1200px */
-  #perfil .amigos-wrap{
-    margin:0;width:100%;height:auto;max-height:none;flex:none;
-    padding:18px 16px;box-sizing:border-box;
-  }
-  #perfil .amigos-titulo{font-size:17px}
-  #perfil .auth-tabs{
-    display:grid;grid-template-columns:repeat(4,1fr);
-    gap:6px;margin-bottom:14px;
-  }
-  #perfil .auth-tab{
-    min-height:44px;display:flex;align-items:center;justify-content:center;
-    padding:8px 2px;font-size:10.5px;line-height:1.15;
-  }
-}
-@media (max-width:360px){
-  #perfil .pfc-avatar-content .cj-avatar{width:72px;height:72px;font-size:36px}
-  #perfil .pfc-detalhes-holo .cj-id-bloco{left:104px;top:46px}
-  #perfil .pfc-avatar-content .cj-xp-mini{top:85px}
-  #perfil .pfc-detalhes-holo{padding-top:146px}
-  #perfil .holo-colecoes-grid .col-prog-card img{width:30px;height:30px}
-}
-</style>
-<!-- /PERFIL-MOBILE-V1 -->
-<!-- PERFIL-MOBILE-V2 -->
-<style>
-@media (max-width:760px){
-  /* sem efeito colorido/brilho no cartao: fundo limpo e escuro */
-  #perfil .pfc-wrap::before{display:none!important}
-  #perfil .pfc-shine,#perfil .pfc-glare{display:none!important;animation:none!important}
-  #perfil .pfc-card{
-    background-image:none!important;background-color:#10141f!important;
-    box-shadow:0 10px 28px rgba(0,0,0,.45)!important;
-    height:clamp(302px,85vw,342px);
-  }
-  #perfil .pfc-card:hover,#perfil .pfc-card.active{transform:none!important}
-  #perfil .pfc-inside{background-image:none!important;background-color:#10141f!important}
-  #perfil .pfc-card::after{box-shadow:none!important}
-  /* imagens das colecoes bem maiores e visiveis */
-  #perfil .holo-colecoes-grid{gap:6px}
-  #perfil .holo-colecoes-grid .col-prog-card{padding:8px 2px 7px;gap:5px}
-  #perfil .holo-colecoes-grid .col-prog-card img{width:54px;height:54px;filter:none}
-  #perfil .holo-colecoes-grid .col-prog-contagem{font-size:11px}
-  #perfil .holo-colecoes-grid .col-prog-barra{height:4px}
-}
-@media (max-width:360px){
-  #perfil .holo-colecoes-grid .col-prog-card img{width:46px;height:46px}
-}
-</style>
-<!-- /PERFIL-MOBILE-V2 -->
-<!-- PERFIL-MOBILE-V3 -->
-<style>
-@media (min-width:761px){
-  #perfil .pfc-col-carrossel{display:contents}
-  #perfil .pfc-col-seta,#perfil .pfc-col-pontos,
-  #perfil .pfc-col-contador,#perfil .col-prog-nome{display:none!important}
-}
-@media (max-width:760px){
-  /* cartao mais alto para caber o carrossel grande */
-  #perfil .pfc-card{height:clamp(408px,114vw,448px)}
+  /* colecoes: carrossel de 2 grandes centralizadas, sem corte */
   #perfil .pfc-col-carrossel{position:relative;z-index:3}
-  #perfil .pfc-col-carrossel,#perfil .pfc-col-carrossel *{pointer-events:auto;grid-area:auto}
+  #perfil .pfc-col-carrossel,#perfil .pfc-col-carrossel *{
+    pointer-events:auto;grid-area:auto;
+  }
   #perfil .pfc-col-contador{
     display:block;text-align:right;font-size:12px;color:#aab4d4;
     margin:0 2px 6px;
   }
-  /* trilho: 2 colecoes grandes por vez, centralizadas */
   #perfil .holo-colecoes-grid{
-    display:flex!important;gap:10px;
+    display:flex!important;grid-template-columns:repeat(5,1fr);gap:10px;
     overflow-x:auto;overflow-y:hidden;
     scroll-snap-type:x mandatory;
     padding:4px 0 8px;scrollbar-width:none;
@@ -28387,22 +28029,20 @@ document.addEventListener("load", function (e) {
     background:#161c2e;border:1px solid #232b45;border-radius:16px;
     padding:12px 6px 10px;gap:7px;
     display:flex;flex-direction:column;align-items:center;
-    text-align:center;box-sizing:border-box;
+    text-align:center;box-sizing:border-box;grid-area:auto;
   }
-  /* imagem inteira, sem corte */
+  #perfil .holo-colecoes-grid .col-prog-card *{grid-area:auto}
   #perfil .holo-colecoes-grid .col-prog-card img{
     width:100%;height:118px;object-fit:contain;filter:none;
   }
   #perfil .holo-colecoes-grid .col-prog-contagem{
     font-size:13px;font-weight:700;
   }
-  #perfil .holo-colecoes-grid .col-prog-barra{
-    width:80%;height:4px;
-  }
+  #perfil .holo-colecoes-grid .col-prog-barra{width:80%;height:4px}
   #perfil .col-prog-nome{
     font-size:10.5px;color:#aab4d4;line-height:1.25;min-height:26px;
   }
-  /* setas por cima nas laterais (liberado por Gustavo) */
+  /* setas por cima nas laterais (liberado pelo Gustavo) */
   #perfil .pfc-col-seta{
     position:absolute;top:50%;transform:translateY(-50%);z-index:2;
     width:44px;height:44px;border-radius:50%;
@@ -28423,86 +28063,11 @@ document.addEventListener("load", function (e) {
     transition:all .25s;
   }
   #perfil .pfc-col-pontos i.on{width:22px;background:#ffd166}
-}
-@media (max-width:360px){
-  #perfil .pfc-card{height:clamp(392px,118vw,428px)}
-  #perfil .holo-colecoes-grid .col-prog-card img{height:104px}
-}
-</style>
-<script>
-(function(){
-  var grade=document.getElementById('holoColecoes');
-  if(!grade||grade.closest('.pfc-col-carrossel'))return;
-  var wrap=document.createElement('div');
-  wrap.className='pfc-col-carrossel';
-  grade.parentNode.insertBefore(wrap,grade);
-  var contador=document.createElement('span');
-  contador.className='pfc-col-contador';
-  var ant=document.createElement('button');
-  ant.type='button';ant.className='pfc-col-seta ant';
-  ant.textContent='\u2039';ant.setAttribute('aria-label','Coleções anteriores');
-  var prox=document.createElement('button');
-  prox.type='button';prox.className='pfc-col-seta prox';
-  prox.textContent='\u203a';prox.setAttribute('aria-label','Próximas coleções');
-  var pontos=document.createElement('div');
-  pontos.className='pfc-col-pontos';
-  wrap.appendChild(contador);
-  wrap.appendChild(ant);
-  wrap.appendChild(grade);
-  wrap.appendChild(prox);
-  wrap.appendChild(pontos);
-  var POR_PAGINA=2;
-  function nomes(){
-    grade.querySelectorAll('.col-prog-card').forEach(function(card){
-      if(card.querySelector('.col-prog-nome'))return;
-      var img=card.querySelector('img');
-      var nome=document.createElement('span');
-      nome.className='col-prog-nome';
-      nome.textContent=img?(img.alt||''):'';
-      card.appendChild(nome);
-    });
-  }
-  function atualizar(){
-    var total=grade.children.length;
-    var paginas=Math.max(1,Math.ceil(total/POR_PAGINA));
-    var maximo=Math.max(0,grade.scrollWidth-grade.clientWidth);
-    var pagina=maximo>0
-      ?Math.min(paginas-1,Math.round(grade.scrollLeft/maximo*(paginas-1)))
-      :0;
-    if(pontos.children.length!==paginas){
-      pontos.innerHTML='';
-      for(var i=0;i<paginas;i++)pontos.appendChild(document.createElement('i'));
-    }
-    for(var j=0;j<pontos.children.length;j++)
-      pontos.children[j].classList.toggle('on',j===pagina);
-    var ini=total?pagina*POR_PAGINA+1:0;
-    var fim=Math.min(total,ini+POR_PAGINA-1);
-    contador.textContent=total?(ini+'\u2013'+fim+' de '+total):'';
-    ant.disabled=grade.scrollLeft<=2;
-    prox.disabled=grade.scrollLeft>=maximo-2;
-  }
-  function passar(direcao){
-    grade.scrollBy({left:direcao*grade.clientWidth,behavior:'smooth'});
-  }
-  ant.addEventListener('click',function(){passar(-1);});
-  prox.addEventListener('click',function(){passar(1);});
-  grade.addEventListener('scroll',atualizar,{passive:true});
-  window.addEventListener('resize',atualizar);
-  new MutationObserver(function(){nomes();atualizar();})
-    .observe(grade,{childList:true});
-  nomes();atualizar();
-})();
-</script>
-<!-- /PERFIL-MOBILE-V3 -->
-<!-- AMIGOS-MOBILE-V1 -->
-<style>
-@media (min-width:761px){
-  #perfil .amigos-vazio-icone,#perfil .amigos-vazio-curto,
-  #perfil .amigos-btn-buscar{display:none!important}
-}
-@media (max-width:760px){
-  /* painel limpo escuro, combinando com o cartao de perfil */
+
+  /* ---- Amigos: painel limpo escuro, 4 abas inteiras ---- */
   #perfil .amigos-wrap{
+    margin:0;width:100%;height:auto;max-height:none;flex:none;
+    box-sizing:border-box;
     background-image:none!important;background-color:#10141f!important;
     border:1px solid #232b45!important;border-radius:22px!important;
     padding:18px 16px!important;gap:0!important;
@@ -28513,22 +28078,25 @@ document.addEventListener("load", function (e) {
     font-weight:800;letter-spacing:0;margin:0 0 14px!important;
   }
   #perfil #amigosConteudoLogado{gap:0!important}
-  /* abas em pilulas, rolando de lado se precisar */
   #perfil .amigos-wrap .auth-tabs{
-    display:flex!important;grid-template-columns:none!important;
-    gap:7px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:6px;overflow:visible!important;scrollbar-width:none;
     background:transparent!important;border:0!important;
     backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
     padding:2px 0 4px!important;margin-bottom:6px!important;
   }
   #perfil .amigos-wrap .auth-tabs::-webkit-scrollbar{display:none}
   #perfil .amigos-wrap .auth-tab{
-    flex:none;min-height:44px;display:flex;align-items:center;
-    justify-content:center;padding:10px 14px!important;
+    flex:none;min-width:0;min-height:44px;
+    display:flex;align-items:center;justify-content:center;
+    padding:8px 2px!important;
     border:1px solid #2b3760;border-radius:999px!important;
     background:#0b1020;color:#c9d2ee;
-    font-size:13px!important;font-weight:800;letter-spacing:0;
-    line-height:1.15;white-space:nowrap;
+    font-size:clamp(10px,2.9vw,12px)!important;font-weight:800;
+    letter-spacing:-.2px; /* AUDITORIA-M2M4 (M4) */
+    line-height:1.15;white-space:normal;text-align:center;
+    overflow-wrap:normal;
     -webkit-tap-highlight-color:transparent;
   }
   #perfil .amigos-wrap .auth-tab.active{
@@ -28576,79 +28144,34 @@ document.addEventListener("load", function (e) {
   #perfil .amigo-avatar{width:52px;height:52px;font-size:20px}
   #perfil .amigo-btn{min-height:44px;border-radius:11px;padding:0 14px}
 }
-</style>
-<script>
-(function(){
-  var vazios={
-    amigosVazioMeus:{
-      icone:"\uD83D\uDC65",
-      texto:"Nenhum amigo ainda.<br>Encontre jogadores para trocar cartas.",
-      botao:true},
-    amigosVazioRecebidos:{
-      icone:"\uD83D\uDCE9",texto:"Nenhum pedido de amizade recebido."},
-    amigosVazioEnviados:{
-      icone:"\uD83D\uDCE4",texto:"Nenhum pedido de amizade enviado."},
-    amigosVazioBuscar:{
-      icone:"\uD83D\uDD0E",
-      texto:"Digite ao menos 2 caracteres para buscar jogadores."},
-    amigosDeslogado:{
-      icone:"\uD83D\uDC65",
-      texto:"Entre com sua conta para adicionar e ver seus amigos."}
-  };
-  Object.keys(vazios).forEach(function(id){
-    var caixa=document.getElementById(id);
-    if(!caixa||caixa.querySelector(".amigos-vazio-icone"))return;
-    /* guarda o texto original num span (desktop mostra ele) */
-    Array.prototype.slice.call(caixa.childNodes).forEach(function(no){
-      if(no.nodeType===3&&no.textContent.trim()){
-        var original=document.createElement("span");
-        original.className="amigos-vazio-original";
-        original.textContent=no.textContent.trim();
-        caixa.replaceChild(original,no);
-      }
-    });
-    var icone=document.createElement("span");
-    icone.className="amigos-vazio-icone";
-    icone.setAttribute("aria-hidden","true");
-    icone.textContent=vazios[id].icone;
-    caixa.insertBefore(icone,caixa.firstChild);
-    var curto=document.createElement("span");
-    curto.className="amigos-vazio-curto";
-    curto.innerHTML=vazios[id].texto;
-    caixa.appendChild(curto);
-    if(vazios[id].botao){
-      var botao=document.createElement("button");
-      botao.type="button";
-      botao.className="amigos-btn-buscar";
-      botao.textContent="Buscar amigos";
-      botao.addEventListener("click",function(){
-        var aba=document.getElementById("amigosTabBuscar");
-        if(aba)aba.click();
-        var input=document.getElementById("amigosBuscaInput");
-        if(input)setTimeout(function(){input.focus();},60);
-      });
-      caixa.appendChild(botao);
-    }
-  });
-})();
-</script>
-<!-- /AMIGOS-MOBILE-V1 -->
-<!-- AMIGOS-MOBILE-V2 -->
-<style>
-@media (max-width:760px){
-  /* as 4 abas cabem inteiras de uma vez, sem rolagem lateral */
-  #perfil .amigos-wrap .auth-tabs{
-    display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
-    gap:6px;overflow:visible!important;
+@media (max-width:380px){
+  .navbar{padding:8px;gap:5px}
+  .nav-left,.nav-right{gap:5px}
+  .topbar-logo-img{height:38px!important;width:68px;max-width:68px}
+  .coins{width:120px;flex-basis:120px;padding:0 8px!important}
+  .coins-icon{width:17px;height:17px}
+}
+@media (max-width:360px){
+  #perfil .pfc-card{height:clamp(392px,118vw,428px)}
+  #perfil .pfc-avatar-content .cj-avatar{
+    width:72px;height:72px;font-size:36px;
   }
-  #perfil .amigos-wrap .auth-tab{
-    min-width:0;padding:8px 2px!important;
-    font-size:clamp(9px,2.9vw,12px)!important;letter-spacing:-.2px;
-    white-space:normal;text-align:center;overflow-wrap:normal;
-  }
+  #perfil .pfc-detalhes-holo .cj-id-bloco{left:104px;top:46px}
+  #perfil .pfc-avatar-content .cj-xp-mini{top:85px}
+  #perfil .pfc-detalhes-holo{padding-top:146px}
+  #perfil .holo-colecoes-grid .col-prog-card img{height:104px}
+}
+@media (max-width:340px){
+  /* gap continua 5px: o 4px da camada antiga perdia pro
+     @media 380px da camada posterior das moedas */
+  .navbar{padding:7px 6px}
+  #menuCelularBtn,.nav-icone-btn,.avatar{width:40px;height:40px}
+  .topbar-logo-img{height:32px!important;width:56px;max-width:56px}
+  .coins{width:112px;flex-basis:112px;height:34px;padding:0 7px!important}
+  .coins-icon{width:15px;height:15px}
 }
 </style>
-<!-- /AMIGOS-MOBILE-V2 -->
+<!-- /AUDITORIA-A1-TOPBAR-PERFIL-AMIGOS-CSS -->
 
 <!-- INICIO-MOBILE-V1 -->
 <style>
@@ -28885,6 +28408,7 @@ document.addEventListener("load", function (e) {
   /* saldo/nível/progresso acompanham o jogo enquanto a INÍCIO está
      aberta (sem redesenhar o leque, pra não reiniciar a animação) */
   setInterval(function(){
+    if(document.hidden)return; /* AUDITORIA-FINAL-V1 (B9) */
     dadosJogador();
     if(pagina.style.display==="none"||window.innerWidth>760)return;
     var exp=EXPANSOES[trio[1]],p=progressoDe(trio[1]);
@@ -29251,91 +28775,6 @@ document.addEventListener("load", function (e) {
 })();
 </script>
 <!-- /ABERTURA-CORTE-V1 -->
-<!-- MOEDAS-MOBILE-V1 -->
-<style>
-@media (max-width:760px){
-  .coins{
-    height:36px;padding:0 16px!important;gap:6px;
-    background-image:none;
-    background:linear-gradient(180deg,#b6ff3c,#4ade80 55%,#16a34a);
-    border:2px solid #0b2e00;color:#062b00;
-    font-size:clamp(11.5px,3.45vw,13.5px);font-weight:1000;letter-spacing:.2px;
-    clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
-    box-shadow:0 0 16px rgba(124,252,0,.5);
-    text-shadow:0 1px 0 rgba(255,255,255,.6);
-  }
-  .coins-icon{width:20px;height:20px}
-  #coinsValor{color:#062b00;transform:none}
-}
-@media (max-width:380px){
-  .coins{padding:0 13px!important}
-  .coins-icon{width:18px;height:18px}
-}
-@media (max-width:340px){
-  .coins{height:34px;padding:0 11px!important}
-  .coins-icon{width:16px;height:16px}
-}
-</style>
-<!-- /MOEDAS-MOBILE-V1 -->
-<!-- TOPBAR-MOEDAS-V3 -->
-<style>
-@media (max-width:760px){
-  .navbar{gap:6px}
-  .nav-left{gap:6px}
-  .topbar-logo-img{
-    width:80px;max-width:80px;height:45px!important;
-  }
-  .coins{
-    width:128px;flex:0 0 128px;box-sizing:border-box;
-    height:36px;padding:0 9px!important;gap:5px;margin:0 4px;
-    justify-content:center;overflow:hidden;
-    clip-path:none;border-radius:7px;
-    transform:skewX(-11deg);
-  }
-  .coins-icon{width:18px;height:18px;transform:skewX(11deg)}
-  #coinsValor{
-    flex:1;min-width:0;display:block;text-align:center;
-    overflow:hidden;white-space:nowrap;
-    transform:skewX(11deg);
-  }
-}
-@media (max-width:430px){
-  .topbar-logo-img{width:80px;max-width:80px;height:45px!important}
-  .coins{width:128px;flex-basis:128px}
-}
-@media (max-width:380px){
-  .navbar{gap:5px}
-  .nav-left,.nav-right{gap:5px}
-  .topbar-logo-img{width:68px;max-width:68px;height:38px!important}
-  .coins{width:120px;flex-basis:120px;padding:0 8px!important}
-  .coins-icon{width:17px;height:17px}
-}
-@media (max-width:340px){
-  .topbar-logo-img{width:56px;max-width:56px;height:32px!important}
-  .coins{width:112px;flex-basis:112px;height:34px;padding:0 7px!important}
-  .coins-icon{width:15px;height:15px}
-}
-</style>
-<script>
-(function(){
-  var valor=document.getElementById("coinsValor");
-  if(!valor) return;
-  function ajustar(){
-    if(window.innerWidth>760){valor.style.fontSize="";return;}
-    var tam=13.5;
-    valor.style.fontSize=tam+"px";
-    while(valor.scrollWidth>valor.clientWidth+1 && tam>9){
-      tam-=0.5;
-      valor.style.fontSize=tam+"px";
-    }
-  }
-  new MutationObserver(ajustar)
-    .observe(valor,{childList:true,characterData:true,subtree:true});
-  window.addEventListener("resize",ajustar);
-  ajustar();
-})();
-</script>
-<!-- /TOPBAR-MOEDAS-V3 -->
 <!-- BOOSTER-LEQUE-MOBILE-V1 -->
 <style>
 @media (max-width:760px){
@@ -29450,28 +28889,158 @@ document.addEventListener("load", function (e) {
 </style>
 <!-- /LOJA-VERDE-V1 -->
 
-<!-- MOEDAS-INTEIRAS-V1 -->
+<!-- AUDITORIA-A1-TOPBAR-PERFIL-AMIGOS-JS: IIFEs verbatim das
+     camadas PERFIL-MOBILE-V3 (carrossel de colecoes),
+     AMIGOS-MOBILE-V1 (estados vazios) e TOPBAR-MOEDAS-V3
+     (fonte das moedas encolhe, largura fixa), na ordem
+     original. MOEDAS-INTEIRAS-V1 foi apagado: duplicava
+     atualizarSaldo do script principal (LEVA1/M1); fica so
+     a chamada final, como no patch. -->
 <script>
 (function(){
-  // Saldo exibido sem casas decimais (482.294), so na exibicao:
-  // saldoJogador/economia continuam com o valor real interno.
-  // btnSaldo e a gaveta do menu copiam este mesmo texto.
-  atualizarSaldo = function(){
-    if(!coinsDisplay) return;
-    var texto = Math.trunc(saldoJogador).toLocaleString("pt-BR",{maximumFractionDigits:0});
-    if(coinsDisplay.textContent !== texto){
-      coinsDisplay.textContent = texto;
-      coinsDisplay.classList.remove("saldo-glitch");
-      void coinsDisplay.offsetWidth;
-      coinsDisplay.classList.add("saldo-glitch");
+  var grade=document.getElementById('holoColecoes');
+  if(!grade||grade.closest('.pfc-col-carrossel'))return;
+  var wrap=document.createElement('div');
+  wrap.className='pfc-col-carrossel';
+  grade.parentNode.insertBefore(wrap,grade);
+  var contador=document.createElement('span');
+  contador.className='pfc-col-contador';
+  var ant=document.createElement('button');
+  ant.type='button';ant.className='pfc-col-seta ant';
+  ant.textContent='\u2039';ant.setAttribute('aria-label','Coleções anteriores');
+  var prox=document.createElement('button');
+  prox.type='button';prox.className='pfc-col-seta prox';
+  prox.textContent='\u203a';prox.setAttribute('aria-label','Próximas coleções');
+  var pontos=document.createElement('div');
+  pontos.className='pfc-col-pontos';
+  wrap.appendChild(contador);
+  wrap.appendChild(ant);
+  wrap.appendChild(grade);
+  wrap.appendChild(prox);
+  wrap.appendChild(pontos);
+  var POR_PAGINA=2;
+  function nomes(){
+    grade.querySelectorAll('.col-prog-card').forEach(function(card){
+      if(card.querySelector('.col-prog-nome'))return;
+      var img=card.querySelector('img');
+      var nome=document.createElement('span');
+      nome.className='col-prog-nome';
+      nome.textContent=img?(img.alt||''):'';
+      card.appendChild(nome);
+    });
+  }
+  function atualizar(){
+    var total=grade.children.length;
+    var paginas=Math.max(1,Math.ceil(total/POR_PAGINA));
+    var maximo=Math.max(0,grade.scrollWidth-grade.clientWidth);
+    var pagina=maximo>0
+      ?Math.min(paginas-1,Math.round(grade.scrollLeft/maximo*(paginas-1)))
+      :0;
+    if(pontos.children.length!==paginas){
+      pontos.innerHTML='';
+      for(var i=0;i<paginas;i++)pontos.appendChild(document.createElement('i'));
     }
-    if(btnSaldo && btnSaldo.textContent !== texto){
-      btnSaldo.textContent = texto;
-    }
+    for(var j=0;j<pontos.children.length;j++)
+      pontos.children[j].classList.toggle('on',j===pagina);
+    var ini=total?pagina*POR_PAGINA+1:0;
+    var fim=Math.min(total,ini+POR_PAGINA-1);
+    contador.textContent=total?(ini+'\u2013'+fim+' de '+total):'';
+    ant.disabled=grade.scrollLeft<=2;
+    prox.disabled=grade.scrollLeft>=maximo-2;
+  }
+  function passar(direcao){
+    grade.scrollBy({left:direcao*grade.clientWidth,behavior:'smooth'});
+  }
+  ant.addEventListener('click',function(){passar(-1);});
+  prox.addEventListener('click',function(){passar(1);});
+  grade.addEventListener('scroll',atualizar,{passive:true});
+  window.addEventListener('resize',atualizar);
+  new MutationObserver(function(){nomes();atualizar();})
+    .observe(grade,{childList:true});
+  nomes();atualizar();
+})();
+</script>
+<script>
+(function(){
+  var vazios={
+    amigosVazioMeus:{
+      icone:"\uD83D\uDC65",
+      texto:"Nenhum amigo ainda.<br>Encontre jogadores para trocar cartas.",
+      botao:true},
+    amigosVazioRecebidos:{
+      icone:"\uD83D\uDCE9",texto:"Nenhum pedido de amizade recebido."},
+    amigosVazioEnviados:{
+      icone:"\uD83D\uDCE4",texto:"Nenhum pedido de amizade enviado."},
+    amigosVazioBuscar:{
+      icone:"\uD83D\uDD0E",
+      texto:"Digite ao menos 2 caracteres para buscar jogadores."},
+    amigosDeslogado:{
+      icone:"\uD83D\uDC65",
+      texto:"Entre com sua conta para adicionar e ver seus amigos."}
   };
+  Object.keys(vazios).forEach(function(id){
+    var caixa=document.getElementById(id);
+    if(!caixa||caixa.querySelector(".amigos-vazio-icone"))return;
+    /* guarda o texto original num span (desktop mostra ele) */
+    Array.prototype.slice.call(caixa.childNodes).forEach(function(no){
+      if(no.nodeType===3&&no.textContent.trim()){
+        var original=document.createElement("span");
+        original.className="amigos-vazio-original";
+        original.textContent=no.textContent.trim();
+        caixa.replaceChild(original,no);
+      }
+    });
+    var icone=document.createElement("span");
+    icone.className="amigos-vazio-icone";
+    icone.setAttribute("aria-hidden","true");
+    icone.textContent=vazios[id].icone;
+    caixa.insertBefore(icone,caixa.firstChild);
+    var curto=document.createElement("span");
+    curto.className="amigos-vazio-curto";
+    curto.innerHTML=vazios[id].texto;
+    caixa.appendChild(curto);
+    if(vazios[id].botao){
+      var botao=document.createElement("button");
+      botao.type="button";
+      botao.className="amigos-btn-buscar";
+      botao.textContent="Buscar amigos";
+      botao.addEventListener("click",function(){
+        var aba=document.getElementById("amigosTabBuscar");
+        if(aba)aba.click();
+        var input=document.getElementById("amigosBuscaInput");
+        if(input)setTimeout(function(){input.focus();},60);
+      });
+      caixa.appendChild(botao);
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  var valor=document.getElementById("coinsValor");
+  if(!valor) return;
+  function ajustar(){
+    if(window.innerWidth>760){valor.style.fontSize="";return;}
+    var tam=13.5;
+    valor.style.fontSize=tam+"px";
+    while(valor.scrollWidth>valor.clientWidth+1 && tam>9){
+      tam-=0.5;
+      valor.style.fontSize=tam+"px";
+    }
+  }
+  new MutationObserver(ajustar)
+    .observe(valor,{childList:true,characterData:true,subtree:true});
+  window.addEventListener("resize",ajustar);
+  ajustar();
+})();
+</script>
+<script>
+(function(){
+  // saldo inteiro pt-BR no topo e na gaveta: quem formata e
+  // atualizarSaldo/formatarSaldo do script principal.
   atualizarSaldo();
 })();
 </script>
-<!-- /MOEDAS-INTEIRAS-V1 -->
+<!-- /AUDITORIA-A1-TOPBAR-PERFIL-AMIGOS-JS -->
 </body>
 </html>
