@@ -19199,8 +19199,13 @@ function abrirPacote(booster, numeros, opcoes) {
 
 
     // reseta as telas pro estado inicial (pacote fechado)
-    document.getElementById("pacoteFechadoImgBase").src = booster.img;
-    document.getElementById("pacoteFechadoImgTopo").src = booster.img;
+    /* ABERTURA-FIX-IMG-V1: src="" inicial disparava erro e a classe
+       img-quebrada (opacity:0) nunca saía — arte sumia nas 2 metades */
+    ["pacoteFechadoImgBase","pacoteFechadoImgTopo"].forEach(function(id){
+        var el=document.getElementById(id);
+        el.classList.remove("img-quebrada");
+        el.src = booster.img;
+    });
 
     resetarPacoteFechadoVisual();
 
@@ -27013,7 +27018,13 @@ document.addEventListener("DOMContentLoaded", function() {
    texto alternativo quebrado nem empurrar o layout. */
 document.addEventListener("error", function (e) {
     var alvo = e.target;
-    if (alvo && alvo.tagName === "IMG") alvo.classList.add("img-quebrada");
+    /* ABERTURA-FIX-IMG-V1: src vazio não é imagem quebrada */
+    if (alvo && alvo.tagName === "IMG" && alvo.getAttribute("src"))
+        alvo.classList.add("img-quebrada");
+}, true);
+document.addEventListener("load", function (e) {
+    var alvo = e.target;
+    if (alvo && alvo.tagName === "IMG") alvo.classList.remove("img-quebrada");
 }, true);
 </script>
 
