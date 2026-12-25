@@ -28836,5 +28836,75 @@ document.addEventListener("error", function (e) {
 })();
 </script>
 <!-- /TOPBAR-MOEDAS-V3 -->
+<!-- BOOSTER-LEQUE-MOBILE-V1 -->
+<style>
+@media (max-width:760px){
+  /* flutuacao subindo/descendo, ritmos diferentes por posicao */
+  #boosters .card-face{animation:blFloat 3.2s ease-in-out infinite}
+  #boosters .track .card:nth-child(2) .card-face{animation-duration:2.7s;animation-delay:-.6s}
+  #boosters .track .card:nth-child(3) .card-face{animation-duration:3.6s;animation-delay:-1.2s}
+  #boosters .track .card:nth-child(4) .card-face{animation-duration:2.9s;animation-delay:-1.8s}
+  #boosters .track .card:nth-child(5) .card-face{animation-duration:3.4s;animation-delay:-.3s}
+  #boosters .track .card:nth-child(6) .card-face{animation-duration:2.8s;animation-delay:-2.1s}
+  #boosters .track .card:nth-child(7) .card-face{animation-duration:3.8s;animation-delay:-.9s}
+  #boosters .track .card:nth-child(8) .card-face{animation-duration:3.1s;animation-delay:-1.5s}
+  #boosters .track .card:nth-child(9) .card-face{animation-duration:2.6s;animation-delay:-2.4s}
+  /* preco acompanha reto, sem inclinar junto com o leque */
+  #boosters .card-price{
+    transform:translateX(-50%) rotate(calc(-1 * var(--leque-rot,0deg)));
+  }
+}
+@keyframes blFloat{50%{transform:translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){
+  #boosters .card-face{animation:none}
+}
+</style>
+<script>
+(function(){
+  var mq=window.matchMedia("(max-width:760px)");
+  var trackEl=document.getElementById("track");
+  if(!trackEl||typeof render!=="function") return;
+
+  function aplicarLeque(centroFloat){
+    if(!mq.matches) return;
+    var filhos=trackEl.children,total=filhos.length;
+    if(!total) return;
+    var passo=Math.min(104,Math.max(84,window.innerWidth*0.267));
+    for(var i=0;i<total;i++){
+      var d=i-centroFloat;
+      if(d>total/2)d-=total;
+      if(d<-total/2)d+=total;
+      var a=Math.abs(d);
+      var x=d*passo;
+      var y=a*a*14-Math.max(0,1-a)*18;
+      var rot=d*11;
+      var escala=Math.max(.55,1.08-a*.27);
+      var opacidade=a<=2?1-a*.22:Math.max(0,.56-(a-2)*.56);
+      var el=filhos[i];
+      el.style.transform="translateX("+x+"px) translateY("+y+"px) rotate("+rot+"deg) scale("+escala+")";
+      el.style.opacity=opacidade;
+      el.style.zIndex=Math.round(100-a*10);
+      el.style.pointerEvents=a>2?"none":"auto";
+      el.style.setProperty("--leque-rot",rot+"deg");
+    }
+  }
+
+  var renderOriginal=render;
+  render=function(){
+    renderOriginal.apply(this,arguments);
+    aplicarLeque(centro);
+  };
+  if(typeof carrosselAplicarPosicoes==="function"){
+    var posicoesOriginal=carrosselAplicarPosicoes;
+    carrosselAplicarPosicoes=function(){
+      posicoesOriginal.apply(this,arguments);
+      aplicarLeque(centroVisual);
+    };
+  }
+  window.addEventListener("resize",function(){render();});
+  aplicarLeque(centro);
+})();
+</script>
+<!-- /BOOSTER-LEQUE-MOBILE-V1 -->
 </body>
 </html>
