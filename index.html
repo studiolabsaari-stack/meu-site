@@ -28397,5 +28397,359 @@ document.addEventListener("error", function (e) {
 })();
 </script>
 <!-- /INICIO-MOBILE-V1 -->
+
+<!-- ABERTURA-CORTE-V1 -->
+<style>
+/* abertura aprovada: verde neon Project DEX, pacote iluminado,
+   corte/rasgo preservado com borda rasgada e luz na fresta */
+#pacoteOverlay.ac-fechado{
+  background:radial-gradient(ellipse at 50% 38%,#0e4420,#071c0e 58%,#070a14);
+}
+.ac-bg{position:absolute;inset:-40px;background-size:cover;background-position:center;
+  opacity:.30;filter:blur(7px) saturate(1.5);pointer-events:none;display:none}
+.ac-veil{position:absolute;inset:0;pointer-events:none;display:none;
+  background:radial-gradient(ellipse at 50% 40%,transparent 30%,rgba(4,6,14,.55) 88%)}
+#pacoteOverlay.ac-fechado .ac-bg,#pacoteOverlay.ac-fechado .ac-veil{display:block}
+#telaPacoteFechado{position:relative;z-index:1}
+.ac-halo{position:absolute;left:50%;top:40%;width:min(88vw,430px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(124,252,0,.55),rgba(34,197,94,.26) 45%,transparent 70%);
+  animation:acHalo 2.2s ease-in-out infinite}
+@keyframes acHalo{50%{transform:translate(-50%,-50%) scale(1.13);opacity:.85}}
+.ac-anel{position:absolute;left:50%;top:40%;width:min(80vw,390px);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;z-index:0;
+  border:3px dashed rgba(124,252,0,.8);opacity:.65;
+  animation:acGira 16s linear infinite}
+@keyframes acGira{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.ac-part{position:absolute;width:7px;height:7px;border-radius:50%;z-index:0;
+  pointer-events:none;background:#a3ff5e;box-shadow:0 0 12px #a3ff5e;
+  animation:acSubir 3.2s linear infinite}
+@keyframes acSubir{from{transform:translateY(70px);opacity:0}25%{opacity:1}
+  to{transform:translateY(-360px);opacity:0}}
+.ac-colecao{position:relative;z-index:2;order:0;margin:0 0 26px;
+  font-weight:1000;letter-spacing:2px;font-size:13px;text-transform:uppercase;
+  color:#d8ffb0;text-shadow:0 2px 10px #000}
+#telaPacoteFechado .pacote-fechado-wrap{order:1;z-index:2;
+  width:clamp(240px,min(64vw,38dvh),420px);aspect-ratio:2/3;border-radius:6px;background:linear-gradient(165deg,#17452a,#081c0f 70%);box-shadow:inset 0 0 0 2px rgba(124,252,0,.35)}
+#telaPacoteFechado .pacote-hint-icone{display:none}
+#telaPacoteFechado .pacote-fechado-img{height:100%;
+  filter:drop-shadow(0 24px 34px rgba(0,0,0,.65)) drop-shadow(0 0 28px rgba(124,252,0,.5))}
+/* borda rasgada irregular: mesmos pontos nas duas metades,
+   fechado continua perfeito */
+#telaPacoteFechado .pacote-fechado-base{
+  clip-path:polygon(0 9.6%,5% 10.7%,10% 9.3%,15% 10.9%,20% 9.5%,25% 10.6%,30% 9.2%,35% 10.8%,40% 9.6%,45% 10.7%,50% 9.3%,55% 10.9%,60% 9.5%,65% 10.6%,70% 9.2%,75% 10.8%,80% 9.6%,85% 10.7%,90% 9.3%,95% 10.9%,100% 9.5%,100% 100%,0 100%)}
+#telaPacoteFechado .pacote-fechado-topo{
+  clip-path:polygon(0 0,100% 0,100% 9.5%,95% 10.9%,90% 9.3%,85% 10.7%,80% 9.6%,75% 10.8%,70% 9.2%,65% 10.6%,60% 9.5%,55% 10.9%,50% 9.3%,45% 10.7%,40% 9.6%,35% 10.8%,30% 9.2%,25% 10.6%,20% 9.5%,15% 10.9%,10% 9.3%,5% 10.7%,0 9.6%)}
+.ac-borda{position:absolute;inset:0;width:100%;height:100%;opacity:0;
+  pointer-events:none;will-change:transform,opacity}
+.ac-borda polyline{fill:none;stroke:#eaffd0;stroke-width:1.1;
+  stroke-linejoin:round;stroke-linecap:round;filter:drop-shadow(0 0 4px #7CFC00)}
+.ac-borda-base{z-index:2}.ac-borda-topo{z-index:5}
+.ac-fresta{position:absolute;left:-6%;right:-6%;top:9.8%;height:0;z-index:3;
+  opacity:0;pointer-events:none;border-radius:50%;filter:blur(3px);
+  background:linear-gradient(180deg,transparent,#f2ffd8 42%,#7CFC00 58%,transparent);
+  box-shadow:0 0 34px 8px rgba(124,252,0,.8)}
+#telaPacoteFechado .pacote-corte-zona{height:10%;z-index:6;
+  border-bottom:2px dashed rgba(124,252,0,.75);
+  background:linear-gradient(180deg,rgba(124,252,0,.20),transparent);
+  transition:opacity .3s}
+#telaPacoteFechado .pacote-fechado-wrap.arrastando .pacote-corte-zona{opacity:0}
+.ac-selo{position:absolute;left:50%;top:-25px;transform:translateX(-50%);
+  background:rgba(8,12,24,.85);border:1.5px solid rgba(124,252,0,.8);
+  border-radius:999px;padding:4px 12px;font-size:10px;font-weight:1000;
+  letter-spacing:1.6px;white-space:nowrap;color:#eaffd0;text-shadow:0 1px 6px #000}
+#telaPacoteFechado .pacote-corte-linha{left:-16%;right:-16%;top:10%;z-index:7;
+  background:rgba(255,255,255,.18);border-radius:99px;box-shadow:none}
+.ac-preenche{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#22c55e,#eaffd0);
+  box-shadow:0 0 16px 3px rgba(124,252,0,.9)}
+.ac-tesoura{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);
+  font-size:24px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.8))}
+#telaPacoteFechado .pacote-hint{order:2;position:relative;z-index:2;
+  margin-top:20px;color:#eaffd0;font-size:15px;font-weight:1000;
+  letter-spacing:.8px;text-shadow:0 2px 12px #000;opacity:1;transition:opacity .3s}
+#telaPacoteFechado .pacote-hint small{display:block;font-size:12px;
+  font-weight:800;letter-spacing:1.4px;opacity:.85;margin-top:3px}
+.ac-progresso{order:3;position:relative;z-index:2;width:210px;height:10px;
+  margin-top:14px;border-radius:99px;background:rgba(255,255,255,.16);
+  border:1px solid rgba(255,255,255,.35);overflow:hidden;opacity:0;transition:opacity .2s}
+.ac-progresso i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#22c55e,#a3ff5e)}
+.ac-progresso.on{opacity:1}
+#telaPacoteFechado .pacote-abrir-btn{order:4;margin:18px auto 4px;
+  padding:12px 26px;border-radius:999px;background:rgba(8,12,24,.72);
+  color:#d8ffb0;border:1.5px solid rgba(124,252,0,.7);
+  font-size:14px;font-weight:900;letter-spacing:1px;backdrop-filter:blur(4px)}
+#telaPacoteFechado .pacote-abrir-btn:hover{border-color:#7CFC00;transform:translateY(-1px)}
+.ac-faisca{position:absolute;width:6px;height:6px;border-radius:50%;z-index:8;
+  pointer-events:none;background:#a3ff5e;box-shadow:0 0 12px #a3ff5e;
+  animation:acFaisca .8s ease-out both}
+@keyframes acFaisca{from{transform:translate(0,0) scale(1);opacity:1}
+  to{transform:translate(var(--fx),var(--fy)) scale(.2);opacity:0}}
+@media (max-width:760px){
+  .ac-colecao{margin-bottom:22px}
+  #telaPacoteFechado .pacote-hint{font-size:14px;margin-top:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  .ac-halo,.ac-anel,.ac-part,.ac-faisca{animation:none!important}
+}
+</style>
+<script>
+(function(){
+  "use strict";
+  var overlay=document.getElementById("pacoteOverlay");
+  var tela=document.getElementById("telaPacoteFechado");
+  var wrap=document.getElementById("pacoteFechadoWrap");
+  if(!overlay||!tela||!wrap||wrap.querySelector(".ac-fresta"))return;
+  var imgTopo=document.getElementById("pacoteFechadoImgTopo");
+  var imgBase=document.getElementById("pacoteFechadoImgBase");
+  var linha=document.getElementById("pacoteCorteLinha");
+  var botao=document.getElementById("pacoteAbrirBtn");
+  var dica=tela.querySelector(".pacote-hint");
+  var DICA="DESLIZE NA PARTE DE CIMA DO PACOTE<small>PARA CORTAR E ABRIR</small>";
+
+  /* fundo com a arte do booster + véu (só na tela do fechado) */
+  var bg=document.createElement("div");bg.className="ac-bg";
+  var veil=document.createElement("div");veil.className="ac-veil";
+  overlay.insertBefore(veil,overlay.firstChild);
+  overlay.insertBefore(bg,overlay.firstChild);
+
+  /* halo, anel, partículas e nome da coleção */
+  var halo=document.createElement("div");halo.className="ac-halo";
+  var anel=document.createElement("div");anel.className="ac-anel";
+  tela.insertBefore(anel,tela.firstChild);
+  tela.insertBefore(halo,tela.firstChild);
+  for(var j=0;j<16;j++){
+    var p=document.createElement("i");p.className="ac-part";
+    p.style.left=(8+Math.random()*84)+"%";
+    p.style.bottom=(60+Math.random()*120)+"px";
+    p.style.animationDelay=(-Math.random()*3.2)+"s";
+    tela.appendChild(p);
+  }
+  var colecao=document.createElement("p");colecao.className="ac-colecao";
+  tela.insertBefore(colecao,wrap);
+
+  /* fresta de luz + fio de luz na borda rasgada de cada metade */
+  var PONTOS="0,14.4 5,16.1 10,14 15,16.4 20,14.3 25,15.9 30,13.8 35,16.2 "+
+    "40,14.4 45,16.1 50,14 55,16.4 60,14.3 65,15.9 70,13.8 75,16.2 "+
+    "80,14.4 85,16.1 90,14 95,16.4 100,14.3";
+  function borda(classe){
+    var s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    s.setAttribute("class","ac-borda "+classe);
+    s.setAttribute("viewBox","0 0 100 150");
+    s.setAttribute("preserveAspectRatio","none");
+    s.innerHTML='<polyline points="'+PONTOS+'"/>';
+    return s;
+  }
+  var bordaBase=borda("ac-borda-base"),bordaTopo=borda("ac-borda-topo");
+  var fresta=document.createElement("div");fresta.className="ac-fresta";
+  wrap.appendChild(bordaBase);wrap.appendChild(fresta);wrap.appendChild(bordaTopo);
+
+  /* selo na zona de corte + preenchimento/tesoura na linha */
+  var zona=wrap.querySelector(".pacote-corte-zona");
+  if(zona&&!zona.querySelector(".ac-selo")){
+    var selo=document.createElement("span");selo.className="ac-selo";
+    selo.textContent="✂ DESLIZE AQUI PRA CORTAR";zona.appendChild(selo);
+  }
+  var preenche=document.createElement("div");preenche.className="ac-preenche";
+  var tesoura=document.createElement("span");tesoura.className="ac-tesoura";
+  tesoura.textContent="✂️";
+  linha.appendChild(preenche);linha.appendChild(tesoura);
+
+  /* dica vira texto trocável + barrinha de progresso */
+  var dicaTexto=null;
+  if(dica){
+    dicaTexto=document.createElement("span");
+    dicaTexto.innerHTML=DICA;
+    /* remove o texto solto antigo, mantém o ícone */
+    Array.prototype.slice.call(dica.childNodes).forEach(function(n){
+      if(n.nodeType===3)dica.removeChild(n);
+    });
+    dica.appendChild(dicaTexto);
+  }
+  var barra=document.createElement("div");barra.className="ac-progresso";
+  barra.innerHTML="<i></i>";
+  tela.insertBefore(barra,botao);
+  var barraFill=barra.querySelector("i");
+  if(botao)botao.textContent="ou toque para abrir";
+
+  var arraste=null,rasgou=false,animBotao=null;
+
+  function aplicar(p,dx){
+    var dir=dx>=0?1:-1;
+    bordaTopo.style.transform=
+      "translate("+(dx*0.5)+"px,"+(-p*70)+"px) rotate("+(dir*p*26)+"deg)";
+    bordaBase.style.transform=
+      "translate("+(dx*0.08)+"px,"+(p*18)+"px)";
+    var op=p>0.02?String(Math.min(1,p*1.6)):"0";
+    bordaTopo.style.opacity=op;bordaBase.style.opacity=op;
+    fresta.style.height=(p*46)+"px";
+    fresta.style.opacity=String(p);
+    fresta.style.transform="translateY("+(-p*23)+"px)";
+    preenche.style.width=(p*100)+"%";
+    tesoura.style.left=(p*100)+"%";
+    tesoura.style.transform="translate(-50%,-50%) scaleX("+dir+")";
+    barra.classList.add("on");barraFill.style.width=(p*100)+"%";
+    if(dicaTexto)dicaTexto.innerHTML=p>0.02
+      ?("CORTANDO… "+Math.round(p*100)+"%<small>CONTINUA DESLIZANDO</small>")
+      :DICA;
+  }
+  function limpar(){
+    [bordaTopo,bordaBase].forEach(function(b){
+      b.style.transition="none";b.style.transform="";b.style.opacity="0";
+    });
+    fresta.style.height="0";fresta.style.opacity="0";fresta.style.transform="";
+    preenche.style.width="0";tesoura.style.left="0";
+    barra.classList.remove("on");barraFill.style.width="0";
+    if(dica){dica.style.opacity="";}
+    if(dicaTexto)dicaTexto.innerHTML=DICA;
+  }
+  function voltar(){
+    [bordaTopo,bordaBase].forEach(function(b){
+      b.style.transition="transform .35s cubic-bezier(.22,.68,0,1.01),opacity .35s";
+    });
+    limpar();
+    setTimeout(function(){
+      [bordaTopo,bordaBase].forEach(function(b){b.style.transition="";});
+    },370);
+  }
+  function faiscas(){
+    var r=wrap.getBoundingClientRect(),sr=tela.getBoundingClientRect();
+    for(var i=0;i<22;i++){
+      var f=document.createElement("i");f.className="ac-faisca";
+      f.style.left=(r.left-sr.left+r.width/2)+"px";
+      f.style.top=(r.top-sr.top+r.height*0.10)+"px";
+      var ang=Math.random()*Math.PI*2,dist=70+Math.random()*130;
+      f.style.setProperty("--fx",(Math.cos(ang)*dist)+"px");
+      f.style.setProperty("--fy",(Math.sin(ang)*dist-50)+"px");
+      tela.appendChild(f);
+      (function(el){setTimeout(function(){el.remove();},850);})(f);
+    }
+  }
+
+  /* gesto: acompanha o mesmo arraste do jogo (só visual, o rasgo
+     continua sendo o pacoteRasgar original) */
+  wrap.addEventListener("pointerdown",function(e){
+    if(rasgou||animBotao)return;
+    var rect=wrap.getBoundingClientRect();
+    var propY=(e.clientY-rect.top)/rect.height;
+    if(propY<-0.05||propY>0.20){
+      if(dicaTexto)dicaTexto.innerHTML=
+        "COMECE NA PARTE DE CIMA<small>DESLIZE NA LINHA TRACEJADA</small>";
+      if(wrap.animate)wrap.animate(
+        [{transform:"rotate(-1.6deg)"},{transform:"rotate(1.6deg)"},
+         {transform:"rotate(0deg)"}],{duration:280});
+      return;
+    }
+    arraste={x0:e.clientX,y0:e.clientY};
+  });
+  wrap.addEventListener("pointermove",function(e){
+    if(!arraste||rasgou)return;
+    var dx=e.clientX-arraste.x0;
+    var rect=wrap.getBoundingClientRect();
+    var limiar=Math.max(90,rect.width*0.55);
+    aplicar(Math.max(0,Math.min(1,Math.abs(dx)/limiar)),dx);
+  });
+  function soltar(){
+    if(arraste&&!rasgou){arraste=null;voltar();}
+  }
+  wrap.addEventListener("pointerup",soltar);
+  wrap.addEventListener("pointercancel",soltar);
+
+  /* botão discreto: anima o MESMO corte deslizando, não pula */
+  function botaoAbrir(){
+    if(rasgou||animBotao)return;
+    if(typeof pacoteEstado==="undefined"||!pacoteEstado)return;
+    if(!tela.classList.contains("active"))return;
+    wrap.classList.add("arrastando");
+    [imgTopo,imgBase].forEach(function(img){img.style.transition="none";});
+    var rect=wrap.getBoundingClientRect();
+    var alvo=Math.max(90,rect.width*0.55);
+    var t0=performance.now(),dur=680;
+    function passo(t){
+      var k=Math.min(1,(t-t0)/dur),ease=1-Math.pow(1-k,2);
+      var dx=alvo*ease,p=ease;
+      imgTopo.style.transform=
+        "translate("+(dx*0.5)+"px,"+(-p*70)+"px) rotate("+(p*26)+"deg)";
+      imgBase.style.transform=
+        "translate("+(dx*0.08)+"px,"+(p*18)+"px)";
+      linha.classList.add("ativa");
+      linha.style.opacity=String(0.35+p*0.65);
+      wrap.style.transform="rotate("+(-p*2)+"deg)";
+      aplicar(p,dx);
+      if(k<1){animBotao=requestAnimationFrame(passo);}
+      else{
+        animBotao=null;
+        wrap.classList.remove("arrastando");
+        if(typeof pacoteRasgar==="function")pacoteRasgar(220,0);
+      }
+    }
+    animBotao=requestAnimationFrame(passo);
+  }
+  tela.addEventListener("click",function(e){
+    if(botao&&(e.target===botao||botao.contains(e.target))){
+      e.stopPropagation();e.preventDefault();botaoAbrir();
+    }
+  },true);
+
+  /* embrulhos: abertura captura arte/coleção, rasgo ganha
+     faíscas/vibração/fresta, reset limpa o visual novo */
+  if(typeof abrirPacote==="function"){
+    var abrirOriginal=abrirPacote;
+    abrirPacote=function(booster,numeros,opcoes){
+      var r=abrirOriginal(booster,numeros,opcoes);
+      rasgou=false;arraste=null;
+      if(animBotao){cancelAnimationFrame(animBotao);animBotao=null;}
+      limpar();
+      var img=booster&&booster.img?booster.img:"";
+      bg.style.backgroundImage=img?"url('"+img+"')":"";
+      var nome="";
+      try{
+        if(booster&&typeof EXPANSOES!=="undefined"&&EXPANSOES[booster.colecao])
+          nome=EXPANSOES[booster.colecao].nome||"";
+      }catch(err){}
+      colecao.textContent=nome;
+      colecao.style.display=nome?"":"none";
+      return r;
+    };
+  }
+  if(typeof pacoteRasgar==="function"){
+    var rasgarOriginal=pacoteRasgar;
+    pacoteRasgar=function(dx,dy){
+      if(!rasgou){
+        rasgou=true;arraste=null;
+        fresta.style.height="90px";fresta.style.opacity="1";
+        barra.classList.remove("on");
+        if(dica)dica.style.opacity="0";
+        faiscas();
+        if(navigator.vibrate)navigator.vibrate(35);
+        setTimeout(function(){fresta.style.opacity="0";},330);
+      }
+      return rasgarOriginal(dx,dy);
+    };
+  }
+  if(typeof resetarPacoteFechadoVisual==="function"){
+    var resetOriginal=resetarPacoteFechadoVisual;
+    resetarPacoteFechadoVisual=function(){
+      var r=resetOriginal();
+      if(!tela.classList.contains("active")){rasgou=false;}
+      limpar();
+      return r;
+    };
+  }
+
+  /* decoração só enquanto o pacote está fechado na tela */
+  function sincronizar(){
+    overlay.classList.toggle("ac-fechado",
+      overlay.classList.contains("active")&&tela.classList.contains("active"));
+  }
+  new MutationObserver(sincronizar).observe(overlay,
+    {attributes:true,attributeFilter:["class"]});
+  new MutationObserver(sincronizar).observe(tela,
+    {attributes:true,attributeFilter:["class"]});
+  sincronizar();
+})();
+</script>
+<!-- /ABERTURA-CORTE-V1 -->
 </body>
 </html>
