@@ -15756,7 +15756,17 @@ function comprarUpgradeBooster(tierId) {
     if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
         window.DEX_SERVIDOR.comprarUpgrade(tierId).then(function(resultado) {
             if (!resultado || !resultado.ok) {
-                if (resultado && resultado.motivo === "saldo-insuficiente") {
+                if (resultado && resultado.motivo === "nao-confirmado") {
+                    abrirEvento("Upgrade não confirmado",
+                        "Conferimos com o servidor: nenhuma moeda foi "
+                        + "cobrada. Pode tentar de novo.", "⚠️");
+                } else if (resultado && resultado.motivo === "incerto") {
+                    abrirEvento("Ainda confirmando",
+                        "Não conseguimos confirmar o upgrade com o "
+                        + "servidor. Não tente de novo agora — suas "
+                        + "moedas estão salvas e o jogo vai reconectar "
+                        + "sozinho.", "⚠️");
+                } else if (resultado && resultado.motivo === "saldo-insuficiente") {
                     abrirEvento(
                         "Moedas insuficientes",
                         "Você não tem moedas suficientes para comprar esse upgrade!",
@@ -19875,44 +19885,56 @@ function authHeaders(token) {
     return h;
 }
 
-function authRequisicao(path, corpo, token) {
+// CRITICOS-V1: toda requisicao tem timeout (AbortController) e o
+// erro carrega .status/.timeout/.rede — e isso que permite distinguir
+// "servidor respondeu nao" de "resposta se perdeu no caminho" (a
+// operacao pode ter executado mesmo assim; ver reconciliacao abaixo).
+function authFetchJson(path, metodo, corpo, token, opcoes) {
     if (typeof fetch !== "function") {
-        return Promise.reject(new Error("Sem fetch neste ambiente"));
+        const semFetch = new Error("Sem fetch neste ambiente");
+        semFetch.rede = true;
+        return Promise.reject(semFetch);
     }
-    return fetch(SUPABASE_URL + path, {
-        method: "POST",
-        headers: authHeaders(token),
-        body: corpo ? JSON.stringify(corpo) : undefined
-    }).then(function(res) {
+    const timeoutMs = (opcoes && opcoes.timeoutMs)
+        || window.DEX_AUTH_TIMEOUT_MS || 15000;
+    const controlador = (typeof AbortController === "function")
+        ? new AbortController() : null;
+    let estourou = false;
+    const timer = controlador ? setTimeout(function() {
+        estourou = true;
+        controlador.abort();
+    }, timeoutMs) : null;
+    const init = { method: metodo, headers: authHeaders(token) };
+    if (corpo) init.body = JSON.stringify(corpo);
+    if (controlador) init.signal = controlador.signal;
+    return fetch(SUPABASE_URL + path, init).then(function(res) {
+        if (timer) clearTimeout(timer);
         return res.json().catch(function() { return {}; }).then(function(dados) {
-            if (!res.ok && (!dados || !dados.error_description)) {
-                dados = dados || {};
+            dados = dados || {};
+            if (typeof dados === "object") dados._status = res.status;
+            if (!res.ok && !dados.error_description) {
                 dados.error_description = "Falha na requisição (" + res.status + ")";
             }
             return dados;
         });
+    }).catch(function(erro) {
+        if (timer) clearTimeout(timer);
+        const e = (erro instanceof Error) ? erro : new Error(String(erro));
+        e.timeout = estourou;
+        e.rede = true; // sem resposta do servidor: resultado incerto
+        throw e;
     });
+}
+
+function authRequisicao(path, corpo, token, opcoes) {
+    return authFetchJson(path, "POST", corpo, token, opcoes);
 }
 
 // GET autenticado (authRequisicao só cobre POST) — usado para
 // buscar o objeto `user` que o GoTrue NÃO manda no hash do
 // retorno do OAuth (só manda os tokens)
-function authRequisicaoGet(path, token) {
-    if (typeof fetch !== "function") {
-        return Promise.reject(new Error("Sem fetch neste ambiente"));
-    }
-    return fetch(SUPABASE_URL + path, {
-        method: "GET",
-        headers: authHeaders(token)
-    }).then(function(res) {
-        return res.json().catch(function() { return {}; }).then(function(dados) {
-            if (!res.ok && (!dados || !dados.error_description)) {
-                dados = dados || {};
-                dados.error_description = "Falha na requisição (" + res.status + ")";
-            }
-            return dados;
-        });
-    });
+function authRequisicaoGet(path, token, opcoes) {
+    return authFetchJson(path, "GET", null, token, opcoes);
 }
 
 function authSalvarSessao(dados) {
@@ -19924,6 +19946,7 @@ function authSalvarSessao(dados) {
         }
         localStorage.setItem(SESSAO_CHAVE, JSON.stringify(dados));
     } catch (e) {}
+    authAgendarRenovacaoSessao();
 }
 
 function authLerSessao() {
@@ -19935,6 +19958,7 @@ function authLerSessao() {
 }
 
 function authLimparSessao() {
+    authCancelarRenovacaoSessao();
     try {
         localStorage.removeItem(SESSAO_CHAVE);
     } catch (e) {}
@@ -19958,6 +19982,141 @@ function authPularAtivo() {
         return false;
     }
 }
+
+/* CRITICOS-V1: sessao renova jogando — timer 2min antes de expirar,
+   ao voltar pra aba e ao recuperar a rede. Single-flight: nunca dois
+   refresh ao mesmo tempo (o refresh_token gira a cada uso). Falha de
+   rede tenta de novo; falha definitiva (refresh recusado) mostra
+   banner claro SEM deslogar no meio da partida. */
+let authTimerRenovacao = null;
+let authRenovacaoPromessa = null;
+let authSessaoDefinitiva = false;
+let authBannerSessao = null;
+
+function authSegundosParaExpirar() {
+    const s = authLerSessao();
+    if (!s || !s.expires_at) return null;
+    return s.expires_at - Math.floor(Date.now() / 1000);
+}
+
+function authCancelarRenovacaoSessao() {
+    if (authTimerRenovacao) {
+        clearTimeout(authTimerRenovacao);
+        authTimerRenovacao = null;
+    }
+    authSessaoDefinitiva = false;
+    if (authBannerSessao) authBannerSessao.style.display = "none";
+}
+
+function authAgendarRenovacaoSessao() {
+    if (authTimerRenovacao) {
+        clearTimeout(authTimerRenovacao);
+        authTimerRenovacao = null;
+    }
+    const s = authLerSessao();
+    if (!s || !s.refresh_token || authSessaoDefinitiva) return;
+    const restantes = authSegundosParaExpirar();
+    if (restantes === null) return;
+    // renova 2min antes; sessao ja vencida/perto: tenta ja (1s)
+    const esperaMs = Math.min(
+        Math.max((restantes - 120) * 1000, 1000), 2147483647);
+    authTimerRenovacao = setTimeout(function() {
+        authTimerRenovacao = null;
+        authRenovarSessao("timer");
+    }, esperaMs);
+}
+
+function authMostrarBannerSessao(texto) {
+    if (!authBannerSessao || !document.body.contains(authBannerSessao)) {
+        authBannerSessao = document.createElement("div");
+        authBannerSessao.id = "dexSessaoBanner";
+        authBannerSessao.setAttribute("role", "alert");
+        authBannerSessao.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);"
+            + "bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9300;"
+            + "width:min(92vw,430px);box-sizing:border-box;padding:12px 14px;"
+            + "background:rgba(10,14,24,.96);color:#eaffea;border:2px solid #7CFC00;"
+            + "border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.55);"
+            + "font:600 14px/1.35 system-ui,sans-serif;text-align:center;display:none";
+        authBannerSessao.innerHTML = '<div id="dexSessaoTexto"></div>'
+            + '<button type="button" id="dexSessaoBtn" style="margin-top:9px;'
+            + 'min-height:44px;padding:10px 20px;border:2px solid #0b2e00;'
+            + 'border-radius:999px;background:linear-gradient(180deg,#b6ff3c,#4ade80 55%,#16a34a);'
+            + 'color:#062b00;font:1000 14px system-ui,sans-serif;letter-spacing:.4px">'
+            + 'ENTRAR DE NOVO</button>';
+        document.body.appendChild(authBannerSessao);
+        authBannerSessao.querySelector("#dexSessaoBtn")
+            .addEventListener("click", function() { abrirAuth(); });
+    }
+    authBannerSessao.querySelector("#dexSessaoTexto").textContent = texto;
+    authBannerSessao.style.display = "block";
+}
+
+function authRenovarSessao(motivo) {
+    if (authRenovacaoPromessa) return authRenovacaoPromessa;
+    const sessao = authLerSessao();
+    if (!sessao || !sessao.refresh_token) return Promise.resolve(false);
+    if (authSessaoDefinitiva) return Promise.resolve(false);
+    authRenovacaoPromessa = authRequisicao(
+        "/auth/v1/token?grant_type=refresh_token",
+        { refresh_token: sessao.refresh_token }, null, { timeoutMs: 12000 }
+    ).then(function(dados) {
+        authRenovacaoPromessa = null;
+        if (dados && dados.access_token) {
+            if (!dados.user && sessao.user) dados.user = sessao.user;
+            authSessaoDefinitiva = false;
+            authSalvarSessao(dados); // ja agenda a proxima renovacao
+            if (authBannerSessao) authBannerSessao.style.display = "none";
+            authAtualizarMenu();
+            // estava bloqueado esperando sessao: reconecta o servidor
+            if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.bloqueado()) {
+                window.DEX_SERVIDOR.reconectar();
+            }
+            return true;
+        }
+        const erro = new Error(authErroTexto(dados));
+        erro.status = dados && dados._status;
+        throw erro;
+    }).catch(function(erro) {
+        authRenovacaoPromessa = null;
+        const status = erro && erro.status;
+        if (status === 400 || status === 401 || status === 403) {
+            // refresh recusado de verdade: nao adianta insistir, mas
+            // tambem nao desloga no meio — banner claro e o jogador
+            // entra de novo quando quiser; moedas/cartas estao salvas
+            authSessaoDefinitiva = true;
+            authMostrarBannerSessao("Sua sessão expirou. Suas moedas e "
+                + "cartas estão salvas no servidor — entre de novo "
+                + "para continuar comprando e evoluindo.");
+        } else {
+            // rede/timeout: tenta de novo em 30s; banner so se o
+            // token atual ja venceu (senao o jogo segue normal)
+            if (!authSessaoValida()) {
+                authMostrarBannerSessao("Sem conexão para renovar sua "
+                    + "sessão. Suas moedas e cartas estão salvas — "
+                    + "tentando de novo sozinho...");
+            }
+            if (authTimerRenovacao) clearTimeout(authTimerRenovacao);
+            authTimerRenovacao = setTimeout(function() {
+                authTimerRenovacao = null;
+                authRenovarSessao("retry");
+            }, 30000);
+        }
+        return false;
+    });
+    return authRenovacaoPromessa;
+}
+
+// voltou pra aba / rede voltou: se esta perto de expirar, renova ja
+// (timer em aba escondida e estrangulado pelo navegador)
+document.addEventListener("visibilitychange", function() {
+    if (document.visibilityState !== "visible") return;
+    const restantes = authSegundosParaExpirar();
+    if (restantes !== null && restantes < 300) authRenovarSessao("visibilidade");
+});
+window.addEventListener("online", function() {
+    const restantes = authSegundosParaExpirar();
+    if (restantes !== null && restantes < 300) authRenovarSessao("online");
+});
 
 function authSessaoValida() {
     const s = authLerSessao();
@@ -19995,6 +20154,7 @@ function authAtualizarMenu() {
 }
 
 function authEntrarApp() {
+    authAgendarRenovacaoSessao();
     document.body.classList.remove("autenticando");
     document.getElementById("authOverlay").classList.remove("active");
     authAtualizarMenu();
@@ -20147,6 +20307,7 @@ function authPular() {
 }
 
 function authSair() {
+    authCancelarRenovacaoSessao();
     // envia o save antes de desligar a sessão (melhor esforço)
     if (window.DEX_SYNC) window.DEX_SYNC.desligar();
     // marca offline e desliga o realtime/heartbeat de amigos
@@ -20210,20 +20371,14 @@ function authIniciar() {
     // 3) sessão expirada com refresh_token ? tenta renovar
     const sessao = authLerSessao();
     if (sessao && sessao.refresh_token) {
-        authRequisicao("/auth/v1/token?grant_type=refresh_token", { refresh_token: sessao.refresh_token })
-            .then(function(dados) {
-                if (dados.access_token) {
-                    authSalvarSessao(dados);
-                    authEntrarApp();
-                } else {
-                    authLimparSessao();
-                    abrirAuth();
-                }
-            })
-            .catch(function() {
+        authRenovarSessao("abertura").then(function(ok) {
+            if (ok) {
+                authEntrarApp();
+            } else {
                 authLimparSessao();
                 abrirAuth();
-            });
+            }
+        });
         return;
     }
 
@@ -20537,7 +20692,7 @@ var DEX_SERVIDOR = (function() {
     let timerRetry = null;
     let tentativas = 0;
     let banner = null;
-    let comprando = false;
+    let operacaoPendente = false; // CRITICOS-V1: 1 operacao por vez
     let nivelPendente = null;   // { nivel, moedas } pra mostrar fora do pacote
 
     // so e "ativo" com o estado oficial ja aplicado; conectando ou
@@ -20547,7 +20702,9 @@ var DEX_SERVIDOR = (function() {
     }
 
     function bloqueado() {
-        return exigeServidor && servidorOk !== true;
+        // sessao vencida no meio do jogo tambem bloqueia: sem isso
+        // ativo() vira false e a compra cairia pra economia local
+        return exigeServidor && (servidorOk !== true || !authSessaoValida());
     }
 
     function garantirBanner() {
@@ -20578,7 +20735,12 @@ var DEX_SERVIDOR = (function() {
         const el = garantirBanner();
         const texto = el.querySelector("#dexReconectarTexto");
         const btn = el.querySelector("#dexReconectarBtn");
-        if (servidorOk === false) {
+        if (!authSessaoValida()) {
+            texto.textContent = "Sua sessão expirou e estamos tentando "
+                + "renovar. Suas moedas e cartas estão salvas — compras "
+                + "e evoluções voltam assim que a sessão renovar.";
+            btn.style.display = "";
+        } else if (servidorOk === false) {
             texto.textContent = "Sem conexão com o servidor. Suas moedas e cartas "
                 + "estão salvas — compras e evoluções voltam ao reconectar."
                 + (segundosRetry
@@ -20590,6 +20752,18 @@ var DEX_SERVIDOR = (function() {
             btn.style.display = "none";
         }
         el.style.display = "block";
+    }
+
+    // CRITICOS-V1: aviso temporario sem botao (ex.: confirmando compra)
+    function mostrarMensagem(texto) {
+        const el = garantirBanner();
+        el.querySelector("#dexReconectarTexto").textContent = texto;
+        el.querySelector("#dexReconectarBtn").style.display = "none";
+        el.style.display = "block";
+    }
+
+    function esconderMensagem() {
+        if (banner && !bloqueado()) banner.style.display = "none";
     }
 
     function esconderAviso(reconectado) {
@@ -20627,22 +20801,42 @@ var DEX_SERVIDOR = (function() {
         if (bloqueado() && servidorOk === false) reconectar();
     });
 
-    function rpc(nome, params) {
+    function rpc(nome, params, opcoes) {
         const sessao = authLerSessao();
         if (!sessao || !sessao.access_token) {
-            return Promise.reject(new Error("Sem sessão"));
+            const semSessao = new Error("Sem sessão");
+            semSessao.status = 401;
+            return Promise.reject(semSessao);
         }
+        const timeoutMs = (opcoes && opcoes.timeoutMs)
+            || window.DEX_RPC_TIMEOUT_MS || 12000;
         return authRequisicao("/rest/v1/rpc/" + nome, params || {},
-                              sessao.access_token)
+                              sessao.access_token, { timeoutMs: timeoutMs })
             .then(function(dados) {
                 if (!dados || dados.error_description || dados.code) {
                     const erro = new Error(
                         (dados && (dados.message || dados.error_description))
                         || "Erro no servidor");
                     erro.dados = dados;
+                    erro.status = dados && dados._status;
                     throw erro;
                 }
                 return dados;
+            })
+            .catch(function(erro) {
+                // 401 = token vencido, a RPC NAO executou: renova a
+                // sessao e tenta UMA vez. Timeout/rede nao repete a
+                // operacao (pode ter executado) — quem trata e a
+                // reconciliacao em operacaoServidor().
+                if (erro && erro.status === 401
+                        && !(opcoes && opcoes.semRetryRefresh)) {
+                    return authRenovarSessao("401").then(function(ok) {
+                        if (!ok) throw erro;
+                        return rpc(nome, params,
+                            { timeoutMs: timeoutMs, semRetryRefresh: true });
+                    });
+                }
+                throw erro;
             });
     }
 
@@ -20680,7 +20874,23 @@ var DEX_SERVIDOR = (function() {
     }
 
     function ligar() {
-        if (!authSessaoValida()) return Promise.resolve(false);
+        if (!authSessaoValida()) {
+            const sessao = authLerSessao();
+            if (sessao && sessao.refresh_token && !authSessaoDefinitiva) {
+                exigeServidor = true;
+                if (promessaLigar) return promessaLigar;
+                promessaLigar = authRenovarSessao("ligar").then(function(ok) {
+                    promessaLigar = null;
+                    if (ok) return ligar();
+                    servidorOk = false;
+                    if (!authSessaoDefinitiva) agendarRetry();
+                    else mostrarAviso();
+                    return false;
+                });
+                return promessaLigar;
+            }
+            return Promise.resolve(false);
+        }
         exigeServidor = true;
         if (promessaLigar) return promessaLigar;
         if (timerRetry) { clearTimeout(timerRetry); timerRetry = null; }
@@ -20796,75 +21006,219 @@ var DEX_SERVIDOR = (function() {
           .catch(function() { return false; });
     }
 
+    /* CRITICOS-V1 — operacao honesta: se a resposta se perde
+       (timeout/rede), NAO afirmamos "nenhuma moeda foi cobrada".
+       Mostramos "confirmando com o servidor...", bloqueamos clique
+       duplo e reconciliamos com obter_estado_jogo comparando o
+       antes/depois. So depois de conferir dizemos se cobrou ou nao;
+       se nem conferir der, dizemos que ainda nao sabemos. */
+    function fotoEstado() {
+        return {
+            saldo: saldoJogador,
+            possuidas: DEX_POSSUIDAS.slice(),
+            copias: Object.assign({}, DEX_COPIAS),
+            niveis: Object.assign({}, LOJA_ESTADO.niveis),
+            niveisCartas: Object.assign({}, DEX_NIVEIS),
+            mudancasNickRestantes: mudancasNickRestantes
+        };
+    }
+
+    function totalCopias(copias, possuidas) {
+        const valores = Object.values(copias || {});
+        if (valores.length) {
+            return valores.reduce(function(a, b) { return a + (b || 0); }, 0);
+        }
+        return (possuidas || []).length;
+    }
+
+    function cartasDoDiff(antes, estado) {
+        const cartas = [];
+        const copiasDepois = (estado && estado.copias) || {};
+        Object.keys(copiasDepois).forEach(function(chave) {
+            const diff = (copiasDepois[chave] || 0) - (antes.copias[chave] || 0);
+            for (let i = 0; i < diff; i++) cartas.push(Number(chave));
+        });
+        return cartas;
+    }
+
+    function reconciliar(antes, detectarMudanca) {
+        const esperas = window.DEX_RECONCILIAR_ESPERAS_MS || [0, 2000, 5000];
+        let tentativa = 0;
+        function tentar() {
+            return rpc("obter_estado_jogo").then(function(resultado) {
+                if (!resultado || !resultado.ok || !resultado.estado) {
+                    throw new Error("sem estado");
+                }
+                servidorOk = true;
+                tentativas = 0;
+                aplicarEstado(resultado.estado);
+                return {
+                    estado: resultado.estado,
+                    mudou: !!detectarMudanca(antes, resultado.estado),
+                    cartasDiff: cartasDoDiff(antes, resultado.estado)
+                };
+            }).catch(function() {
+                tentativa++;
+                if (tentativa >= esperas.length) return null;
+                return new Promise(function(resolve) {
+                    setTimeout(resolve, esperas[tentativa]);
+                }).then(tentar);
+            });
+        }
+        return tentar();
+    }
+
+    function operacaoServidor(nomeRpc, params, rotulo, detectarMudanca) {
+        if (operacaoPendente) {
+            return Promise.resolve({ ok: false, motivo: "pendente" });
+        }
+        operacaoPendente = true;
+        const antes = fotoEstado();
+        return rpc(nomeRpc, params).then(function(resultado) {
+            operacaoPendente = false;
+            if (resultado && resultado.estado) aplicarEstado(resultado.estado);
+            guardarNivelPendente(resultado);
+            return resultado;
+        }).catch(function() {
+            mostrarMensagem("Confirmando com o servidor " + rotulo
+                + "... não feche o jogo.");
+            return reconciliar(antes, detectarMudanca).then(function(rec) {
+                operacaoPendente = false;
+                esconderMensagem();
+                if (!rec) {
+                    // nem conferir deu: incerto de verdade, sem afirmar
+                    servidorOk = false;
+                    tentativas++;
+                    agendarRetry();
+                    return { ok: false, motivo: "incerto" };
+                }
+                if (rec.mudou) {
+                    return { ok: true, reconciliado: true,
+                             estado: rec.estado, cartasDiff: rec.cartasDiff,
+                             antes: antes };
+                }
+                return { ok: false, motivo: "nao-confirmado",
+                         reconciliado: true, estado: rec.estado,
+                         antes: antes };
+            });
+        });
+    }
+
     function comprarBooster(booster) {
-        if (comprando) return;
-        comprando = true;
-        rpc("comprar_booster", { p_colecao: booster.colecao })
-            .then(function(resultado) {
-                comprando = false;
-                if (!resultado || !resultado.ok) {
-                    if (resultado && resultado.estado) aplicarEstado(resultado.estado);
+        operacaoServidor("comprar_booster", { p_colecao: booster.colecao },
+            "se a compra foi concluída",
+            function(antes, estado) {
+                return totalCopias(estado.copias, estado.possuidas)
+                    > totalCopias(antes.copias, antes.possuidas);
+            }
+        ).then(function(resultado) {
+            if (!resultado || resultado.motivo === "pendente") return;
+            if (resultado.ok && resultado.reconciliado) {
+                // cobrou e as cartas entraram: abre o pacote com as
+                // cartas do diff quando da pra identificar as 6
+                if (resultado.cartasDiff && resultado.cartasDiff.length === 6) {
+                    const novas = resultado.cartasDiff.filter(function(n) {
+                        return resultado.antes.possuidas.indexOf(n) === -1;
+                    });
+                    mostrarMensagem("Compra confirmada pelo servidor!");
+                    setTimeout(esconderMensagem, 2500);
+                    abrirPacote(booster, resultado.cartasDiff, {
+                        servidor: true, novas: novas
+                    });
+                    consumirBoosterCentral();
+                } else {
+                    abrirEvento("Compra confirmada",
+                        "O servidor confirmou a compra e as cartas já "
+                        + "entraram na sua coleção.", "✅");
+                }
+                return;
+            }
+            if (!resultado.ok) {
+                if (resultado.motivo === "nao-confirmado") {
+                    abrirEvento("Compra não confirmada",
+                        "Conferimos com o servidor: nenhuma moeda foi "
+                        + "cobrada. Pode tentar de novo.", "⚠️");
+                } else if (resultado.motivo === "incerto") {
+                    abrirEvento("Ainda confirmando",
+                        "Não conseguimos confirmar a compra com o "
+                        + "servidor. Não compre de novo agora — suas "
+                        + "moedas e cartas estão salvas e o jogo vai "
+                        + "reconectar sozinho.", "⚠️");
+                } else {
                     abrirEvento(
-                        resultado && resultado.motivo === "tier-bloqueado"
+                        resultado.motivo === "tier-bloqueado"
                             ? "Booster bloqueado"
                             : "Moedas insuficientes",
-                        resultado && resultado.motivo === "tier-bloqueado"
+                        resultado.motivo === "tier-bloqueado"
                             ? "Desbloqueie esse tier na Loja primeiro!"
                             : "Você não tem moedas suficientes para comprar esse booster!",
                         "⚠️"
                     );
-                    return;
                 }
-                aplicarEstado(resultado.estado);
-                guardarNivelPendente(resultado);
-                abrirPacote(booster, resultado.cartas, {
-                    servidor: true,
-                    novas: resultado.novas
-                });
-                consumirBoosterCentral();
-            })
-            .catch(function() {
-                comprando = false;
-                abrirEvento(
-                    "Não foi possível comprar",
-                    "Falha de conexão com o servidor. Nenhuma moeda foi cobrada — tente de novo.",
-                    "⚠️"
-                );
+                return;
+            }
+            abrirPacote(booster, resultado.cartas, {
+                servidor: true,
+                novas: resultado.novas
             });
+            consumirBoosterCentral();
+        });
     }
 
     function comprarUpgrade(tierId) {
-        return rpc("comprar_upgrade", { p_tier: tierId })
-            .then(function(resultado) {
-                if (resultado && resultado.estado) aplicarEstado(resultado.estado);
-                guardarNivelPendente(resultado);
-                return resultado;
-            })
-            .catch(function() { return { ok: false, motivo: "conexao" }; });
+        return operacaoServidor("comprar_upgrade", { p_tier: tierId },
+            "se o upgrade foi concluído",
+            function(antes, estado) {
+                return ((estado.niveis || {})[tierId] || 0)
+                    > (antes.niveis[tierId] || 0);
+            });
     }
 
     function evoluirCartaServidor(numero) {
-        return rpc("evoluir_carta", { p_numero: numero })
-            .then(function(resultado) {
-                if (resultado && resultado.estado) aplicarEstado(resultado.estado);
-                guardarNivelPendente(resultado);
-                return resultado;
-            })
-            .catch(function() { return { ok: false, motivo: "conexao" }; });
+        return operacaoServidor("evoluir_carta", { p_numero: numero },
+            "se a evolução foi concluída",
+            function(antes, estado) {
+                return ((estado.niveisCartas || {})[numero] || 1)
+                    > (antes.niveisCartas[numero] || 1);
+            });
     }
 
     function reciclarExcedentes() {
-        return rpc("reciclar_excedentes")
-            .then(function(resultado) {
-                if (resultado && resultado.estado) aplicarEstado(resultado.estado);
-                return resultado;
-            })
-            .catch(function() { return { ok: false, motivo: "conexao" }; });
+        return operacaoServidor("reciclar_excedentes", null,
+            "se a reciclagem foi concluída",
+            function(antes, estado) {
+                return totalCopias(estado.copias, estado.possuidas)
+                    < totalCopias(antes.copias, antes.possuidas);
+            }
+        ).then(function(resultado) {
+            if (resultado && resultado.ok && resultado.reconciliado) {
+                resultado.copias_recicladas = Math.max(0,
+                    totalCopias(resultado.antes.copias, resultado.antes.possuidas)
+                    - totalCopias(resultado.estado.copias,
+                                  resultado.estado.possuidas));
+                resultado.ganho = Math.max(0,
+                    (resultado.estado.saldo || 0) - resultado.antes.saldo);
+            }
+            return resultado;
+        });
     }
 
     function cobrarMudancaNick() {
-        return rpc("cobrar_mudanca_nick")
-            .catch(function() { return null; });
+        return operacaoServidor("cobrar_mudanca_nick", null,
+            "se a mudança de nick foi concluída",
+            function(antes, estado) {
+                return (typeof estado.mudancasNickRestantes === "number"
+                        && estado.mudancasNickRestantes
+                            < antes.mudancasNickRestantes)
+                    || (estado.saldo || 0) < antes.saldo - 1000;
+            }
+        ).then(function(resultado) {
+            if (resultado && resultado.ok && resultado.reconciliado) {
+                resultado.restantes = mudancasNickRestantes;
+                resultado.saldo = saldoJogador;
+            }
+            return resultado && resultado.ok ? resultado : null;
+        });
     }
 
     return {
@@ -20881,7 +21235,8 @@ var DEX_SERVIDOR = (function() {
         evoluirCarta: evoluirCartaServidor,
         cobrarMudancaNick: cobrarMudancaNick,
         reciclarExcedentes: reciclarExcedentes,
-        mostrarNivelPendente: mostrarNivelPendente
+        mostrarNivelPendente: mostrarNivelPendente,
+        operacaoEmAndamento: function() { return operacaoPendente; }
     };
 })();
 
@@ -21090,9 +21445,19 @@ document.addEventListener("DOMContentLoaded", function() {
                             + " cópias e ganhou " + formatarSaldo(resultado.ganho) + " moedas.",
                         "🪙"
                     );
-                } else {
+                } else if (resultado && resultado.motivo === "nao-confirmado") {
+                    abrirEvento("Reciclagem não confirmada",
+                        "Conferimos com o servidor: nada foi reciclado. "
+                        + "Pode tentar de novo.", "⚠️");
+                } else if (resultado && resultado.motivo === "incerto") {
+                    abrirEvento("Ainda confirmando",
+                        "Não conseguimos confirmar a reciclagem com o "
+                        + "servidor. Não tente de novo agora — suas "
+                        + "cartas estão salvas e o jogo vai reconectar "
+                        + "sozinho.", "⚠️");
+                } else if (!resultado || resultado.motivo !== "pendente") {
                     abrirEvento("Não foi possível reciclar",
-                        "Falha de conexão com o servidor. Nada foi reciclado.", "⚠️");
+                        "Falha de conexão com o servidor.", "⚠️");
                 }
             });
             return;
@@ -26080,9 +26445,22 @@ function abrirConfirmacaoEvolucao(numero, raridade) {
             window.DEX_SERVIDOR.evoluirCarta(numero).then(function(resultado) {
                 fechar();
                 if (!resultado || !resultado.ok) {
+                    if (resultado && resultado.motivo === "pendente") return;
                     abrirEvento(
-                        "Não foi possível evoluir",
-                        "Você não tem mais cópias suficientes dessa carta.",
+                        resultado && resultado.motivo === "nao-confirmado"
+                            ? "Evolução não confirmada"
+                            : resultado && resultado.motivo === "incerto"
+                                ? "Ainda confirmando"
+                                : "Não foi possível evoluir",
+                        resultado && resultado.motivo === "nao-confirmado"
+                            ? "Conferimos com o servidor: nenhuma cópia "
+                                + "foi consumida. Pode tentar de novo."
+                            : resultado && resultado.motivo === "incerto"
+                                ? "Não conseguimos confirmar a evolução "
+                                    + "com o servidor. Não tente de novo "
+                                    + "agora — suas cartas estão salvas e "
+                                    + "o jogo vai reconectar sozinho."
+                                : "Você não tem mais cópias suficientes dessa carta.",
                         "⚠️"
                     );
                     return;
