@@ -15751,6 +15751,8 @@ function renderizarLoja() {
 // chamado pelo clique no botão "Melhorar" de cada card de upgrade
 function comprarUpgradeBooster(tierId) {
 
+    if (economiaBloqueada()) { avisarEconomiaBloqueada(); return; }
+
     if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
         window.DEX_SERVIDOR.comprarUpgrade(tierId).then(function(resultado) {
             if (!resultado || !resultado.ok) {
@@ -17530,6 +17532,9 @@ let ganhoOfflinePendenteSegundos = 0;
 function aplicarGanhoOfflinePendente() {
     const segundos = ganhoOfflinePendenteSegundos;
     ganhoOfflinePendenteSegundos = 0;
+    // logado o ganho do tempo fora vem do servidor; nunca creditar
+    // local por cima (nem se a RPC falhou — fallback fechado)
+    if (authSessaoValida() || economiaBloqueada()) return;
     if (!segundos || segundos < 300) return; // menos de 5 min: ignora
     const taxa = calcularTaxaTotalBaralho();
     if (taxa <= 0) return;
@@ -17912,6 +17917,13 @@ function gerarMoedasPassivas() {
     // sem login não rende: a tela de autenticação não pode virar
     // farm com o jogo parado atrás dela
     if (document.body.classList.contains("autenticando")) {
+        ultimaColetaPassiva = Date.now();
+        return;
+    }
+
+    // logado sem servidor confirmado: saldo congela na ultima tela;
+    // a renda do periodo e creditada pelo servidor ao reconectar
+    if (economiaBloqueada()) {
         ultimaColetaPassiva = Date.now();
         return;
     }
@@ -19046,6 +19058,8 @@ function comprar() {
         return;
     }
 
+    if (economiaBloqueada()) { avisarEconomiaBloqueada(); return; }
+
     // logado: quem cobra, sorteia e credita é o servidor
     // (RPC comprar_booster) — o cliente só mostra a abertura
     if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
@@ -19989,9 +20003,10 @@ function authEntrarApp() {
         : (window.DEX_SYNC ? window.DEX_SYNC.ligar() : Promise.resolve(false));
 
     reconciliarSave.finally(function() {
-        // ganho offline local só no modo sem servidor; logado,
-        // quem credita o tempo fora é a RPC obter_estado_jogo
-        if (!(window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo())) {
+        // ganho offline local só deslogado/teste local; logado,
+        // quem credita o tempo fora é a RPC obter_estado_jogo —
+        // se ela falhou, NÃO cai pra economia local (fallback fechado)
+        if (!authSessaoValida()) {
             aplicarGanhoOfflinePendente();
         }
         // liga o sistema de amigos (presença online + realtime)
@@ -20294,9 +20309,13 @@ var DEX_SYNC = (function() {
     const URL_REST = SUPABASE_URL + "/rest/v1/" + TABELA;
     let agendado = null;
 
-    // só sincroniza com sessão válida e fetch disponível
+    // FALLBACK-FECHADO-V1: o sync antigo (jogador_saves) nao le nem
+    // grava mais nada. Logado, a fonte da verdade e dex_estado via
+    // RPC; se a RPC falhar, o jogo espera reconectar em vez de cair
+    // pra economia local. aplicar() segue existindo porque o modulo
+    // do servidor reaproveita a sanitizacao dele.
     function ativo() {
-        return (typeof fetch === "function") && authSessaoValida();
+        return false;
     }
 
     // headers do PostgREST com o token do usuário (RLS decide)
@@ -20453,11 +20472,12 @@ var DEX_SYNC = (function() {
             clearTimeout(agendado);
             agendado = null;
         }
-        if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
+        // sempre desliga o servidor (para retry/banner), mesmo
+        // bloqueado sem conexao; push do sync antigo nao roda mais
+        if (window.DEX_SERVIDOR) {
             window.DEX_SERVIDOR.desligar();
             return;
         }
-        push();
     }
 
     // debounce: chamado pelo Persistencia.salvar(); grava no banco no máx. 1x/2s
@@ -20484,20 +20504,123 @@ var DEX_SYNC = (function() {
    RPCs que validam tudo no servidor (ver supabase_anticheat.sql).
    O cliente só grava baralho + identidade (salvar_preferencias).
    Sem login (teste local) nada muda: economia local de sempre.
-   Se o SQL ainda não foi instalado, ligar() cai pro sync antigo.
+   FALLBACK-FECHADO-V1: logado, se obter_estado_jogo falhar o jogo
+   NAO cai pro sync antigo nem libera economia local — mantem a
+   ultima tela, bloqueia compra/upgrade/evolucao/reciclagem/nick e
+   tenta reconectar sozinho com espera crescente (5/10/20/30s).
 ===================================================== */
+
+// logado esperando o servidor confirmar o estado (conectando ou
+// sem conexao): nenhuma acao de economia roda local nesse meio-tempo
+function economiaBloqueada() {
+    return !!(window.DEX_SERVIDOR && window.DEX_SERVIDOR.bloqueado
+        && window.DEX_SERVIDOR.bloqueado());
+}
+
+function avisarEconomiaBloqueada() {
+    if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.mostrarAviso) {
+        window.DEX_SERVIDOR.mostrarAviso();
+    }
+}
 
 var DEX_SERVIDOR = (function() {
 
     let servidorOk = null;      // null = ainda não sabe, true/false depois do ligar()
+    let exigeServidor = false;  // true desde o 1o ligar() logado ate o logout
     let promessaLigar = null;
     let timerColeta = null;
+    let timerRetry = null;
+    let tentativas = 0;
+    let banner = null;
     let comprando = false;
     let nivelPendente = null;   // { nivel, moedas } pra mostrar fora do pacote
 
+    // so e "ativo" com o estado oficial ja aplicado; conectando ou
+    // sem conexao, quem manda e bloqueado()
     function ativo() {
-        return authSessaoValida() && servidorOk !== false;
+        return authSessaoValida() && servidorOk === true;
     }
+
+    function bloqueado() {
+        return exigeServidor && servidorOk !== true;
+    }
+
+    function garantirBanner() {
+        if (banner && document.body.contains(banner)) return banner;
+        banner = document.createElement("div");
+        banner.id = "dexReconectarBanner";
+        banner.setAttribute("role", "alert");
+        banner.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);"
+            + "bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:9200;"
+            + "width:min(92vw,430px);box-sizing:border-box;padding:12px 14px;"
+            + "background:rgba(10,14,24,.96);color:#eaffea;border:2px solid #7CFC00;"
+            + "border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.55);"
+            + "font:600 14px/1.35 system-ui,sans-serif;text-align:center;display:none";
+        banner.innerHTML = '<div id="dexReconectarTexto"></div>'
+            + '<button type="button" id="dexReconectarBtn" style="margin-top:9px;'
+            + 'min-height:44px;padding:10px 20px;border:2px solid #0b2e00;'
+            + 'border-radius:999px;background:linear-gradient(180deg,#b6ff3c,#4ade80 55%,#16a34a);'
+            + 'color:#062b00;font:1000 14px system-ui,sans-serif;letter-spacing:.4px">'
+            + 'TENTAR DE NOVO</button>';
+        document.body.appendChild(banner);
+        banner.querySelector("#dexReconectarBtn")
+            .addEventListener("click", function() { reconectar(); });
+        return banner;
+    }
+
+    function mostrarAviso(segundosRetry) {
+        if (!bloqueado()) return;
+        const el = garantirBanner();
+        const texto = el.querySelector("#dexReconectarTexto");
+        const btn = el.querySelector("#dexReconectarBtn");
+        if (servidorOk === false) {
+            texto.textContent = "Sem conexão com o servidor. Suas moedas e cartas "
+                + "estão salvas — compras e evoluções voltam ao reconectar."
+                + (segundosRetry
+                    ? " Tentando de novo em " + segundosRetry + "s..."
+                    : " Tentando reconectar...");
+            btn.style.display = "";
+        } else {
+            texto.textContent = "Conectando ao servidor...";
+            btn.style.display = "none";
+        }
+        el.style.display = "block";
+    }
+
+    function esconderAviso(reconectado) {
+        if (!banner) return;
+        if (!reconectado) { banner.style.display = "none"; return; }
+        const texto = banner.querySelector("#dexReconectarTexto");
+        const btn = banner.querySelector("#dexReconectarBtn");
+        texto.textContent = "Reconectado! Pode jogar normalmente.";
+        btn.style.display = "none";
+        banner.style.display = "block";
+        setTimeout(function() {
+            if (banner && servidorOk === true) banner.style.display = "none";
+        }, 2500);
+    }
+
+    function agendarRetry() {
+        if (timerRetry) clearTimeout(timerRetry);
+        const esperas = [5, 10, 20, 30];
+        const segundos = esperas[Math.min(tentativas - 1, esperas.length - 1)] || 5;
+        mostrarAviso(segundos);
+        timerRetry = setTimeout(function() {
+            timerRetry = null;
+            ligar();
+        }, segundos * 1000);
+    }
+
+    function reconectar() {
+        if (!exigeServidor || servidorOk === true) return Promise.resolve(servidorOk === true);
+        if (timerRetry) { clearTimeout(timerRetry); timerRetry = null; }
+        return ligar();
+    }
+
+    // rede voltou: tenta na hora em vez de esperar o proximo retry
+    window.addEventListener("online", function() {
+        if (bloqueado() && servidorOk === false) reconectar();
+    });
 
     function rpc(nome, params) {
         const sessao = authLerSessao();
@@ -20553,11 +20676,16 @@ var DEX_SERVIDOR = (function() {
 
     function ligar() {
         if (!authSessaoValida()) return Promise.resolve(false);
+        exigeServidor = true;
         if (promessaLigar) return promessaLigar;
+        if (timerRetry) { clearTimeout(timerRetry); timerRetry = null; }
+        const estavaSemConexao = servidorOk === false;
 
         promessaLigar = rpc("obter_estado_jogo").then(function(resultado) {
             if (!resultado || !resultado.ok) throw new Error("sem estado");
             servidorOk = true;
+            tentativas = 0;
+            esconderAviso(estavaSemConexao);
 
             // taxa fixa de cada carta, definida no servidor
             if (resultado.taxas) {
@@ -20598,11 +20726,15 @@ var DEX_SERVIDOR = (function() {
 
             return true;
         }).catch(function() {
-            // SQL do anti-cheat ainda não instalado (ou rede fora):
-            // volta pro comportamento antigo em vez de travar o jogo
+            // FALLBACK-FECHADO-V1: rede fora, Supabase pausado ou RPC
+            // quebrada — NAO cai pro sync antigo nem libera economia
+            // local. Mantem a ultima tela, bloqueia as acoes de
+            // economia e tenta de novo sozinho com espera crescente.
             servidorOk = false;
             promessaLigar = null;
-            return window.DEX_SYNC ? window.DEX_SYNC.ligar() : false;
+            tentativas++;
+            agendarRetry();
+            return false;
         });
 
         return promessaLigar;
@@ -20613,6 +20745,10 @@ var DEX_SERVIDOR = (function() {
             clearInterval(timerColeta);
             timerColeta = null;
         }
+        if (timerRetry) {
+            clearTimeout(timerRetry);
+            timerRetry = null;
+        }
         const sessao = authLerSessao();
         if (sessao && sessao.access_token && servidorOk) {
             // melhor esforço: coleta a renda e grava preferências
@@ -20621,14 +20757,29 @@ var DEX_SERVIDOR = (function() {
             salvarPreferencias();
         }
         servidorOk = null;
+        exigeServidor = false;
+        tentativas = 0;
         promessaLigar = null;
+        esconderAviso(false);
     }
 
     function atualizarEstado() {
         return rpc("obter_estado_jogo").then(function(resultado) {
-            if (resultado && resultado.ok) aplicarEstado(resultado.estado);
-            return resultado;
-        }).catch(function() { return null; });
+            if (resultado && resultado.ok) {
+                servidorOk = true;
+                tentativas = 0;
+                aplicarEstado(resultado.estado);
+                return resultado;
+            }
+            throw new Error("sem estado");
+        }).catch(function() {
+            if (exigeServidor && servidorOk === true) {
+                servidorOk = false;
+                tentativas++;
+                agendarRetry();
+            }
+            return null;
+        });
     }
 
     function salvarPreferencias() {
@@ -20713,6 +20864,9 @@ var DEX_SERVIDOR = (function() {
 
     return {
         ativo: ativo,
+        bloqueado: bloqueado,
+        reconectar: reconectar,
+        mostrarAviso: mostrarAviso,
         ligar: ligar,
         desligar: desligar,
         atualizarEstado: atualizarEstado,
@@ -20919,6 +21073,7 @@ document.addEventListener("DOMContentLoaded", function() {
     const btnConfirmarReciclar = document.getElementById("reciclarConfirmar");
     if (btnConfirmarReciclar) btnConfirmarReciclar.addEventListener("click", function() {
         fecharMelhoriaOverlay("reciclarOverlay");
+        if (economiaBloqueada()) { avisarEconomiaBloqueada(); return; }
         if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
             window.DEX_SERVIDOR.reciclarExcedentes().then(function(resultado) {
                 if (resultado && resultado.ok) {
@@ -22839,7 +22994,8 @@ var DEX_TROCAS = (function() {
         // com anti-cheat, colecao_cartas já é mantida pelas RPCs
         // de compra/evolução e reconciliada na leitura do estado;
         // copiar o save local pra lá reabriria a porta do cheat
-        if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
+        if (authSessaoValida() || economiaBloqueada()
+            || (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo())) {
             colecaoSincronizada = true;
             return Promise.resolve();
         }
@@ -24957,6 +25113,13 @@ async function confirmarMudancaNick() {
     const input = document.getElementById("editorNickInput");
     if (!btn || !input || !editorAbertoEstado) return;
 
+    // mudar nick cobra moedas: logado sem servidor, nao cobra local
+    if (economiaBloqueada()) {
+        statusNick("Sem conexão com o servidor. Tente de novo quando reconectar.", "erro");
+        avisarEconomiaBloqueada();
+        return;
+    }
+
     const formato = validarFormatoNick(input.value);
     if (!formato.ok) {
         statusNick(formato.motivo, "erro");
@@ -25902,6 +26065,8 @@ function abrirConfirmacaoEvolucao(numero, raridade) {
     });
 
     overlay.querySelector("#confirmarEvolucaoBtn").addEventListener("click", function() {
+
+        if (economiaBloqueada()) { fechar(); avisarEconomiaBloqueada(); return; }
 
         // logado: cópias, nível e XP são validados no servidor
         if (window.DEX_SERVIDOR && window.DEX_SERVIDOR.ativo()) {
