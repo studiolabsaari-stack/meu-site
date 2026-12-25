@@ -12142,15 +12142,18 @@ button:focus-visible,
             <!-- DUAS camadas pra trocar de vídeo com CROSSFADE (sem
                  corte seco): a nova carga na camada oculta e só faz
                  fade-in quando está pronta, por cima da antiga. -->
+            <!-- AUDITORIA-LEVA2-V1: idem dexHeroVideo, small no celular -->
             <video
                 id="boosterHeroVideo"
-                src="https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/me05/header/pt-br/me05-large.mp4"
                 autoplay
                 muted
                 loop
                 playsinline
                 preload="auto"
-            ></video>
+            >
+                <source src="https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/me05/header/pt-br/me05-large.mp4" type="video/mp4" media="(min-width: 601px)">
+                <source src="https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/me05/header/pt-br/me05-small.mp4" type="video/mp4" media="(max-width: 600px)">
+            </video>
             <video
                 id="boosterHeroVideoB"
                 muted
@@ -12362,9 +12365,11 @@ button:focus-visible,
             <!-- vídeo hero: pertence SÓ à Fase 1 (absoluto nela) —
                  ao rolar p/ Destaques/Coleção ele sai de cena junto -->
             <div class="dex-hero-video" aria-hidden="true">
+                <!-- AUDITORIA-LEVA2-V1: sem src aqui; com src os
+                     <source media> eram ignorados e o celular
+                     baixava o large. Agora vale o small <=600px. -->
                 <video
                     id="dexHeroVideo"
-                    src="https://d1i787aglh9bmb.cloudfront.net/assets/img/me-expansions/me05/header/pt-br/me05-large.mp4"
                     autoplay
                     muted
                     loop
@@ -13431,7 +13436,8 @@ button:focus-visible,
     projeto continua 100% via fetch puro (auth e save), sem depender
     desta lib. Se remover o sistema de amigos, remova esta tag junto.
 -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<!-- AUDITORIA-LEVA2-V1: versao travada + SRI (antes @2 flutuante) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.min.js" integrity="sha384-xPlYsSCG/gQjLwknZeAPdZpraBh7KIZ+GVbdBo3yzz8sCINvO7Kj215CUGYANena" crossorigin="anonymous"></script>
 
 <script>
 
@@ -22592,7 +22598,6 @@ var DEX_AMIGOS = (function() {
         return rpc("listar_pedidos_recebidos").then(function(dados) {
             cacheRecebidos = dados || [];
             renderizarRecebidos();
-            atualizarBadge();
         }).catch(function() {});
     }
 
@@ -22820,15 +22825,7 @@ var DEX_AMIGOS = (function() {
         });
     }
 
-    /* ---------------- badge de notificação ---------------- */
-
-    function atualizarBadge() {
-        const badge = document.getElementById("amigosBadge");
-        if (!badge) return;
-        const n = cacheRecebidos.length;
-        badge.textContent = n > 9 ? "9+" : String(n);
-        badge.style.display = n > 0 ? "flex" : "none";
-    }
+    /* AUDITORIA-LEVA2-V1: badge amigosBadge removido (elemento nao existe) */
 
     /* ---------------- abas ---------------- */
 
@@ -22854,17 +22851,9 @@ var DEX_AMIGOS = (function() {
     /* ---------------- perfil (apelido) ---------------- */
 
     function aoAbrirPerfil() {
-        const deslogado = document.getElementById("perfilDeslogado");
-        const conteudo = document.getElementById("perfilConteudo");
-        if (!authSessaoValida()) {
-            if (deslogado) deslogado.style.display = "";
-            if (conteudo) conteudo.style.display = "none";
-            return;
-        }
-        if (deslogado) deslogado.style.display = "none";
-        if (conteudo) conteudo.style.display = "flex";
-
-        rpc("listar_amigos").catch(function() {}); // no-op: mantém sessão viva
+        // AUDITORIA-LEVA2-V1: perfilDeslogado/perfilConteudo nao
+        // existem mais; so recarrega o perfil pro cartao.
+        if (!authSessaoValida()) return;
         carregarMeuPerfil();
     }
 
@@ -22891,59 +22880,14 @@ var DEX_AMIGOS = (function() {
     }
 
     function renderizarMeuPerfil() {
+        // AUDITORIA-LEVA2-V1: render do perfil antigo removido
+        // (perfilAvatar/perfilNomeExibicao/perfilNicknameAtual/
+        // perfilSemNickname nao existem). So o @ do cartao vive.
         if (!cacheMeuPerfil) return;
-        const avatarEl = document.getElementById("perfilAvatar");
-        const nomeEl = document.getElementById("perfilNomeExibicao");
-        const nickEl = document.getElementById("perfilNicknameAtual");
-        const avisoEl = document.getElementById("perfilSemNickname");
-        const temNickname = !!nicknameDoPerfil(cacheMeuPerfil);
-
-        if (avatarEl) {
-            avatarEl.innerHTML = "";
-            if (cacheMeuPerfil.avatar_url) {
-                const img = document.createElement("img");
-                img.src = cacheMeuPerfil.avatar_url;
-                img.alt = nicknameDoPerfil(cacheMeuPerfil) || "";
-                avatarEl.appendChild(img);
-            } else {
-                const n = nicknameDoPerfil(cacheMeuPerfil);
-                avatarEl.textContent = n ? n.charAt(0).toUpperCase() : "?";
-            }
-        }
-        if (nomeEl) nomeEl.textContent = nomeDoPerfil(cacheMeuPerfil);
-        if (nickEl) nickEl.textContent = temNickname ? exibirArroba(cacheMeuPerfil) : "Você ainda não tem um apelido";
         atualizarNickCartaoPerfil();
-        // sem apelido válido (ex.: registro legado corrompido) — deixa
-        // isso bem visível e chama pra ação no campo logo abaixo
-        if (avisoEl) avisoEl.style.display = temNickname ? "none" : "";
     }
 
-    function salvarNickname() {
-        const input = document.getElementById("perfilNicknameInput");
-        if (!input) return;
-        const novo = input.value.trim();
-        if (!novo) {
-            abrirEvento("Digite um apelido", "Informe um apelido de 3 a 20 caracteres (letras, números, \"_\" ou \".\").", "ℹ️");
-            return;
-        }
-        const botao = document.getElementById("perfilNicknameSalvar");
-        if (botao) botao.disabled = true;
-        atualizarMeuNickname(novo).then(function(dados) {
-            // além de usar a resposta da função, recarrega o perfil
-            // direto da tabela — blindagem extra contra qualquer
-            // divergência de formato na resposta do RPC
-            cacheMeuPerfil = dados;
-            renderizarMeuPerfil();
-            return carregarMeuPerfil();
-        }).then(function() {
-            input.value = "";
-            abrirEvento("Apelido atualizado", "Seu apelido agora é " + exibirArroba(cacheMeuPerfil) + ".", "✅");
-        }).catch(function(erro) {
-            abrirEvento("Não foi possível salvar", erroTexto(erro), "⚠️");
-        }).finally(function() {
-            if (botao) botao.disabled = false;
-        });
-    }
+    /* AUDITORIA-LEVA2-V1: salvarNickname removido (input nao existe; editor de identidade usa atualizarMeuNickname) */
 
     /* ---------------- realtime ---------------- */
 
@@ -23054,7 +22998,6 @@ var DEX_AMIGOS = (function() {
         cacheEnviados = [];
         cacheMeuPerfil = null;
         atualizarNickCartaoPerfil();
-        atualizarBadge();
         const listaMeus = document.getElementById("amigosListaMeus");
         if (listaMeus) renderizarAmigos();
     }
@@ -23120,16 +23063,6 @@ var DEX_AMIGOS = (function() {
             });
         }
 
-        const salvarNickBtn = document.getElementById("perfilNicknameSalvar");
-        if (salvarNickBtn) salvarNickBtn.addEventListener("click", salvarNickname);
-        const nickInput = document.getElementById("perfilNicknameInput");
-        if (nickInput) {
-            nickInput.addEventListener("keydown", function(evento) {
-                if (evento.key !== "Enter") return;
-                evento.preventDefault();
-                salvarNickname();
-            });
-        }
     }
 
     document.addEventListener("DOMContentLoaded", iniciarUI);
@@ -25058,6 +24991,15 @@ function obterExibicaoJogador() {
 
 /* -------- render: cartão + coleções -------- */
 
+// AUDITORIA-LEVA2-V1: nickname pode vir do banco; nunca entra
+// cru em innerHTML (XSS armazenado com token em localStorage)
+function escaparHTMLCartao(valor) {
+    return String(valor == null ? "" : valor)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 function montarCartaoDOM(alvo) {
 
     const exibicao = obterExibicaoJogador();
@@ -25083,8 +25025,8 @@ function montarCartaoDOM(alvo) {
         <div class="cj-topo">
             <div class="cj-avatar-wrap">
                 <div class="cj-avatar">${avatar.tipo === "url"
-                    ? `<img src="${avatar.valor}" alt="">`
-                    : avatar.valor}</div>
+                    ? `<img src="${escaparHTMLCartao(avatar.valor)}" alt="">`
+                    : escaparHTMLCartao(avatar.valor)}</div>
                 <span class="cj-nivel-pill">NV. ${nivel}</span>
             </div>
             <div class="cj-xp-mini">
@@ -25093,8 +25035,8 @@ function montarCartaoDOM(alvo) {
             </div>
         </div>
         <div class="cj-id-bloco">
-            <span class="cj-nome">${exibicao.nome}</span>
-            <span class="cj-arroba">${exibicao.arroba}</span>
+            <span class="cj-nome">${escaparHTMLCartao(exibicao.nome)}</span>
+            <span class="cj-arroba">${escaparHTMLCartao(exibicao.arroba)}</span>
         </div>
         <div class="holo-colecoes-grid">${buildColecoesGridHTML()}</div>
     `;
@@ -27790,7 +27732,11 @@ document.addEventListener("load", function (e) {
     var c=document.getElementById('dex');
     v.style.display=(c&&c.style.display!=='none')?'block':'none';
   }
-  new MutationObserver(sync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class','style']});
+  // AUDITORIA-LEVA2-V1: antes observava body inteiro com subtree
+  // (toda mudanca de classe/estilo disparava sync). So o #dex
+  // importa: trocarPagina alterna o style.display dele.
+  var alvoObs=document.getElementById('dex');
+  if(alvoObs) new MutationObserver(sync).observe(alvoObs,{attributes:true,attributeFilter:['class','style']});
   sync();
 })();
 </script>
