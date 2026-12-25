@@ -28906,5 +28906,24 @@ document.addEventListener("error", function (e) {
 })();
 </script>
 <!-- /BOOSTER-LEQUE-MOBILE-V1 -->
+
+<!-- ABA-ATIVA-VERDE-V1 -->
+<style>
+.submenu{border-radius:14px!important;transform:translateX(-50%) skewX(-8deg)}
+.sub-button{border-radius:10px!important}
+.sub-button>span{display:inline-block;transform:skewX(8deg)}
+.sub-button.active,.sub-button.active:hover{color:#0b2600!important;background:linear-gradient(180deg,#c6ff5e,#8fd11c)!important;box-shadow:0 4px 14px rgba(143,209,28,.35),inset 0 1px 0 rgba(255,255,255,.6)!important;text-shadow:none!important}
+</style>
+<script>
+(function(){
+  document.querySelectorAll(".sub-button").forEach(function(b){
+    if(b.querySelector("span"))return;
+    var span=document.createElement("span");
+    span.textContent=b.textContent.trim();
+    b.textContent="";b.appendChild(span);
+  });
+})();
+</script>
+<!-- /ABA-ATIVA-VERDE-V1 -->
 </body>
 </html>
