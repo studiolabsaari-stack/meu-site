@@ -28949,5 +28949,29 @@ document.addEventListener("error", function (e) {
 }
 </style>
 <!-- /LOJA-VERDE-V1 -->
+
+<!-- MOEDAS-INTEIRAS-V1 -->
+<script>
+(function(){
+  // Saldo exibido sem casas decimais (482.294), so na exibicao:
+  // saldoJogador/economia continuam com o valor real interno.
+  // btnSaldo e a gaveta do menu copiam este mesmo texto.
+  atualizarSaldo = function(){
+    if(!coinsDisplay) return;
+    var texto = Math.trunc(saldoJogador).toLocaleString("pt-BR",{maximumFractionDigits:0});
+    if(coinsDisplay.textContent !== texto){
+      coinsDisplay.textContent = texto;
+      coinsDisplay.classList.remove("saldo-glitch");
+      void coinsDisplay.offsetWidth;
+      coinsDisplay.classList.add("saldo-glitch");
+    }
+    if(btnSaldo && btnSaldo.textContent !== texto){
+      btnSaldo.textContent = texto;
+    }
+  };
+  atualizarSaldo();
+})();
+</script>
+<!-- /MOEDAS-INTEIRAS-V1 -->
 </body>
 </html>
