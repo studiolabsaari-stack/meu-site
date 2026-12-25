@@ -28154,6 +28154,7 @@ document.addEventListener("error", function (e) {
 <style>
 /* nova INÍCIO só no mobile; desktop mantém a pilha 1/2/3 */
 .inicio-mobile{display:none}
+.im-nivel-badge{display:none}
 @media (max-width:760px){
   #inicio{position:relative;overflow:hidden;justify-content:flex-start}
   #inicio .inicio-booster-stack{display:none!important}
@@ -28175,11 +28176,15 @@ document.addEventListener("error", function (e) {
     background:linear-gradient(180deg,rgba(5,8,18,.25),rgba(5,8,18,.05) 40%,rgba(5,8,18,.78));
   }
   .im-main{position:relative;z-index:1}
-  .im-top{display:flex;justify-content:space-between;gap:8px}
-  .im-pill{
-    background:rgba(10,14,28,.78);border:1px solid rgba(255,255,255,.25);
-    border-radius:99px;padding:9px 13px;font-weight:700;font-size:13px;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%;
+  .avatar-wrap{position:relative}
+  .im-nivel-badge{
+    display:flex;align-items:center;justify-content:center;
+    position:absolute;right:-4px;bottom:-4px;z-index:5;
+    min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;
+    border-radius:99px;background:linear-gradient(180deg,#d4ff4d,#22c55e);
+    border:2px solid #071c0e;color:#062b00;
+    font:1000 12px/1 system-ui,-apple-system,sans-serif;
+    box-shadow:0 2px 8px rgba(0,0,0,.6);pointer-events:none;
   }
   .im-logo{
     display:block;width:min(72%,300px);height:86px;object-fit:contain;margin:10px auto 2px;
@@ -28291,8 +28296,6 @@ document.addEventListener("error", function (e) {
   raiz.innerHTML=
     '<div class="im-bg"></div><div class="im-veil"></div>'+
     '<div class="im-main">'+
-      '<div class="im-top"><span class="im-pill" id="imJogador"></span>'+
-      '<span class="im-pill" id="imSaldo"></span></div>'+
       '<img class="im-logo" alt="Project DEX" src="https://raw.githubusercontent.com/studiolabsaari-stack/meu-site/refs/heads/main/Logo%20Project%20Dex.png">'+
       '<div class="im-trio" id="imTrio"></div>'+
       '<p class="im-prog" id="imProg"></p>'+
@@ -28318,19 +28321,16 @@ document.addEventListener("error", function (e) {
     }
     return {tem:tem,total:total,faltam:total-tem};
   }
+  var seloNivel=document.createElement("span");
+  seloNivel.className="im-nivel-badge";
+  seloNivel.setAttribute("aria-label","N\u00edvel");
+  var avatarWrap=document.querySelector(".avatar-wrap");
+  if(avatarWrap)avatarWrap.appendChild(seloNivel);
   function dadosJogador(){
-    var nick="Jogador",nivel=1;
-    var arroba=document.getElementById("holoArroba");
-    if(arroba&&arroba.textContent.trim()&&arroba.textContent.trim()!=="@sem-apelido")
-      nick=arroba.textContent.trim().replace(/^@/,"");
-    if(nick==="Jogador"){try{
-      var save=JSON.parse(localStorage.getItem("dex-v2-save-v2")||"{}");
-      if(save.identidade&&save.identidade.nickLocal)nick=save.identidade.nickLocal;
-    }catch(e){}}
+    var nivel=1;
     try{ if(typeof CONTA_ESTADO!=="undefined")nivel=CONTA_ESTADO.nivel; }catch(e){}
-    var saldo=document.getElementById("coinsValor");
-    document.getElementById("imJogador").textContent="NV. "+nivel+" \u00b7 "+nick;
-    document.getElementById("imSaldo").textContent=saldo?saldo.textContent.trim():"";
+    seloNivel.textContent=String(nivel);
+    seloNivel.title="N\u00edvel "+nivel;
   }
   function desenhar(){
     var el=document.getElementById("imTrio");
@@ -28385,8 +28385,8 @@ document.addEventListener("error", function (e) {
   /* saldo/nível/progresso acompanham o jogo enquanto a INÍCIO está
      aberta (sem redesenhar o leque, pra não reiniciar a animação) */
   setInterval(function(){
-    if(pagina.style.display==="none"||window.innerWidth>760)return;
     dadosJogador();
+    if(pagina.style.display==="none"||window.innerWidth>760)return;
     var exp=EXPANSOES[trio[1]],p=progressoDe(trio[1]);
     document.getElementById("imProg").textContent=
       exp.nome+" \u00b7 "+p.tem+"/"+p.total+
